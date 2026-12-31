@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decision Trees — Interview Q&amp;A</title>
+  
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          brand: { 50:'#eef2ff', 100:'#e0e7ff', 500:'#6366f1', 600:'#4f46e5', 700:'#4338ca' }
+        }
+      }
+    }
+  };
+  (function(){
+    const t = localStorage.getItem('iq_theme');
+    if (t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  })();
+</script>
+
+  
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+  .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* Clean fallback styling if opened offline without Tailwind CDN */
+  .fallback-container { max-width: 64rem; margin: 0 auto; padding: 1rem; }
+  pre { background: #020617; color: #f1f5f9; padding: 0.875rem; border-radius: 0.5rem; overflow-x: auto; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.4); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.65); }
+  /* Minimal View (shortcut: m) — show only Q & A cards */
+  body.minimal-mode header,
+  body.minimal-mode aside,
+  body.minimal-mode #backdrop,
+  body.minimal-mode #topicIntro,
+  body.minimal-mode #viewHeader,
+  body.minimal-mode #pager,
+  body.minimal-mode nav.topic-nav,
+  body.minimal-mode .qa-meta,
+  body.minimal-mode .qa-actions,
+  body.minimal-mode .ans-label { display: none !important; }
+  body.minimal-mode main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem !important; }
+  body.minimal-mode .qa-card { box-shadow: none !important; }
+  body.minimal-mode #minExitBtn { display: inline-flex !important; }
+  #minExitBtn { display: none; }
+</style>
+
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 min-h-screen transition-colors">
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-sm min-w-0">
+        <a href="../../all_interview_questions.html#03_ml/11_decision_trees" class="shrink-0 font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">← All Questions</a>
+        <span class="text-slate-300 dark:text-slate-600">/</span>
+        <span class="truncate text-slate-500 dark:text-slate-400">03 · Machine Learning &amp; DL</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./interview_questions.md" class="hidden sm:inline-block px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Q.md</a>
+        <a href="./answers.md" class="hidden sm:inline-block px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">A.md</a>
+        <button type="button" onclick="setAll(true)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900">Show All</button>
+        <button type="button" onclick="setAll(false)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Practice Mode</button>
+        <button type="button" onclick="toggleMinimal()" title="Toggle minimal Q&A view (M)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Minimal (M)</button>
+        <button type="button" onclick="toggleTheme()" id="themeBtn" title="Toggle theme" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <section id="topicIntro" class="mb-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-semibold mb-3 border border-indigo-100 dark:border-indigo-900">
+        03 · Machine Learning &amp; DL · 11_decision_trees
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">Decision Trees</h1>
+      <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
+        <span><strong class="text-slate-900 dark:text-white">20</strong> questions</span>
+        <span>·</span>
+        <span><strong class="text-slate-900 dark:text-white">4</strong> with code</span>
+        
+        
+        <span>·</span>
+        <span id="learnedStat" class="text-emerald-600 dark:text-emerald-400 font-medium">0 / 20 learned</span>
+      </div>
+      <div class="mt-3 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        <div id="progBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width:0%"></div>
+      </div>
+      <div class="mt-5 flex flex-col sm:flex-row gap-2">
+        <input id="searchBox" type="search" oninput="filterCards()" placeholder="Filter questions in Decision Trees... (press /)" class="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+        <a id="globalSearchJump" href="../../all_interview_questions.html" class="shrink-0 inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-xs font-semibold">Search all 3,044 Q ↗</a>
+      </div>
+    </section>
+
+    <section id="cardsWrap" class="space-y-4">
+      
+      <article data-qid="03_ml/11_decision_trees::1" data-search="how does a decision tree classify one observation? starting at the root node, the tree evaluates one binary feature condition (`feature ≤ threshold`) per node and follows the true or false branch down the path until reaching a terminal leaf. it returns the leaf&#x27;s dominant class for `predict()` (or its class proportion vector for `predict_proba()`)." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">1</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How does a decision tree classify one observation?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::1')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::1')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Starting at the root node, the tree evaluates one binary feature condition (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">feature ≤ threshold</code>) per node and follows the true or false branch down the path until reaching a terminal leaf. It returns the leaf&#x27;s dominant class for <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">predict()</code> (or its class proportion vector for <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">predict_proba()</code>).</p>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::2" data-search="what are root nodes, internal nodes and leaves? the root node is the single topmost node containing the entire training set and making the first split. internal (decision) nodes sit beneath the root, partitioning incoming subsets via further feature thresholds. leaf (terminal) nodes perform no further splits and output the final predicted class, probability distribution, or regression value." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">2</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What are root nodes, internal nodes and leaves?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::2')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::2')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">The root node is the single topmost node containing the entire training set and making the first split. Internal (decision) nodes sit beneath the root, partitioning incoming subsets via further feature thresholds. Leaf (terminal) nodes perform no further splits and output the final predicted class, probability distribution, or regression value.</p>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::3" data-search="what makes a node pure? a node is pure when 100% of its training examples belong to a single class (`p_k = 1` for one class `k`, and `0` for all others). at purity, gini impurity (`1 − σ p_k²`) and entropy (`−σ p_k log₂ p_k`) both equal `0`, so no further split can improve class homogeneity." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">3</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What makes a node pure?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::3')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::3')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">A node is pure when 100% of its training examples belong to a single class (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">p_k = 1</code> for one class <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">k</code>, and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">0</code> for all others). At purity, Gini impurity (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">1 − Σ p_k²</code>) and entropy (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">−Σ p_k log₂ p_k</code>) both equal <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">0</code>, so no further split can improve class homogeneity.</p>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::4" data-search="how do gini impurity and entropy guide a split? both measure class mixing at a node: `gini = 1 − σ p_k²` and `entropy = −σ p_k log₂ p_k`. for every candidate feature and threshold, the tree computes the weighted average impurity of the left and right children and picks the split maximizing impurity reduction (information gain). gini is faster (no logarithm) and usually yields very similar trees to entropy." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">4</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How do Gini impurity and entropy guide a split?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::4')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::4')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Both measure class mixing at a node: <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Gini = 1 − Σ p_k²</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Entropy = −Σ p_k log₂ p_k</code>. For every candidate feature and threshold, the tree computes the weighted average impurity of the left and right children and picks the split maximizing impurity reduction (information gain). Gini is faster (no logarithm) and usually yields very similar trees to entropy.</p>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::5" data-search="what is the gini impurity for a node with three positives and one negative? the class proportions are `p₁ = 3 ÷ 4 = 0.75` and `p₀ = 1 ÷ 4 = 0.25`. plugging into `gini = 1 − σ p_k²`: `1 − (0.75)² − (0.25)² = 1 − 0.5625 − 0.0625 = 0.375`. (by comparison, maximum binary gini impurity is `0.50` at a 50/50 split.)" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">5</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What is the Gini impurity for a node with three positives and one negative?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::5')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::5')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">The class proportions are <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">p₁ = 3 ÷ 4 = 0.75</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">p₀ = 1 ÷ 4 = 0.25</code>. Plugging into <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Gini = 1 − Σ p_k²</code>: <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">1 − (0.75)² − (0.25)² = 1 − 0.5625 − 0.0625 = 0.375</code>. (By comparison, maximum binary Gini impurity is <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">0.50</code> at a 50/50 split.)</p>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::6" data-search="why weight child impurities by sample count? the split objective is `gain = i(parent) − (n_l ÷ n) × i(left) − (n_r ÷ n) × i(right)`. weighting by `n_l ÷ n` and `n_r ÷ n` ensures a node affecting 99% of examples matters proportionally more than a tiny outlier leaf; equal unweighted averaging would reward isolating 1 pure row while leaving 99 mixed rows untouched." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">6</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Why weight child impurities by sample count?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::6')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::6')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">The split objective is <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Gain = I(parent) − (n_L ÷ n) × I(left) − (n_R ÷ n) × I(right)</code>. Weighting by <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">n_L ÷ n</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">n_R ÷ n</code> ensures a node affecting 99% of examples matters proportionally more than a tiny outlier leaf; equal unweighted averaging would reward isolating 1 pure row while leaving 99 mixed rows untouched.</p>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::7" data-search="what does a greedy split decision mean? at each node, cart evaluates only the immediate single-step impurity reduction without looking ahead to future splits or globally optimizing the entire tree (finding the globally optimal tree is np-complete). greedy splitting is fast and practical, though it can miss interacting feature pairs where neither feature looks strong alone—such as xor patterns." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">7</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What does a greedy split decision mean?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::7')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::7')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">At each node, CART evaluates only the immediate single-step impurity reduction without looking ahead to future splits or globally optimizing the entire tree (finding the globally optimal tree is NP-complete). Greedy splitting is fast and practical, though it can miss interacting feature pairs where neither feature looks strong alone—such as XOR patterns.</p>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::8" data-search="how do `max_depth`, `min_samples_split` and `min_samples_leaf` differ? `max_depth` caps the longest path of splits from root to leaf. `min_samples_split` sets the minimum number of samples an internal node must hold to even attempt a split. `min_samples_leaf` requires every resulting left and right child leaf to contain at least that many samples—directly preventing tiny, overfit leaves." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">8</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How do <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">max_depth</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">min_samples_split</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">min_samples_leaf</code> differ?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::8')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::8')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300"><code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">max_depth</code> caps the longest path of splits from root to leaf. <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">min_samples_split</code> sets the minimum number of samples an internal node must hold to even attempt a split. <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">min_samples_leaf</code> requires every resulting left and right child leaf to contain at least that many samples—directly preventing tiny, overfit leaves.</p>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::9" data-search="why might a tree work without standard scaling? decision trees split using rank-order threshold comparisons (`x ≤ t`), which are invariant under strictly monotonic transformations like standardization, min-max scaling, or logarithms. scaling leaves every split decision, impurity gain, and prediction identical—unlike linear models, svms, knn, or neural networks, which rely on distances or gradient scales." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">9</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Why might a tree work without standard scaling?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::9')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::9')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Decision trees split using rank-order threshold comparisons (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">x ≤ t</code>), which are invariant under strictly monotonic transformations like standardization, min-max scaling, or logarithms. Scaling leaves every split decision, impurity gain, and prediction identical—unlike linear models, SVMs, kNN, or neural networks, which rely on distances or gradient scales.</p>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::10" data-search="how would you fit a `decisiontreeclassifier` with reproducible behavior? set `random_state` explicitly (scikit-learn breaks equal-gain split ties randomly and shuffles feature evaluation order) and constrain complexity (such as `max_depth` and `min_samples_leaf`) tuned via cross-validation rather than leaving the tree unconstrained.
+
+```python
+from sklearn.tree import decisiontreeclassifier
+
+tree = decisiontreeclassifier(
+    max_depth=4,
+    min_samples_leaf=10,
+    random_state=42,
+)
+tree.fit(x_train, y_train)
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">10</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you fit a <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">DecisionTreeClassifier</code> with reproducible behavior?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::10')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::10')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Set <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">random_state</code> explicitly (scikit-learn breaks equal-gain split ties randomly and shuffles feature evaluation order) and constrain complexity (such as <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">max_depth</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">min_samples_leaf</code>) tuned via cross-validation rather than leaving the tree unconstrained.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>from sklearn.tree import DecisionTreeClassifier
+
+tree = DecisionTreeClassifier(
+    max_depth=4,
+    min_samples_leaf=10,
+    random_state=42,
+)
+tree.fit(X_train, y_train)</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::11" data-search="how would you display a fitted tree with `plot_tree` and readable class names? pass explicit `feature_names` matching the training dataframe order and stringify `tree.classes_` for `class_names` (so labels always align with column order), plus `filled=true` and `rounded=true` inside a sufficiently large matplotlib figure.
+
+```python
+import matplotlib.pyplot as plt
+from sklearn.tree import plot_tree
+
+plt.figure(figsize=(14, 7))
+plot_tree(
+    tree,
+    feature_names=list(x_train.columns),
+    class_names=[str(c) for c in tree.classes_],
+    filled=true,
+    rounded=true,
+    proportion=true,
+)
+plt.tight_layout(); plt.show()
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">11</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you display a fitted tree with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plot_tree</code> and readable class names?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::11')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::11')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Pass explicit <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">feature_names</code> matching the training DataFrame order and stringify <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">tree.classes_</code> for <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">class_names</code> (so labels always align with column order), plus <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">filled=True</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">rounded=True</code> inside a sufficiently large Matplotlib figure.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>import matplotlib.pyplot as plt
+from sklearn.tree import plot_tree
+
+plt.figure(figsize=(14, 7))
+plot_tree(
+    tree,
+    feature_names=list(X_train.columns),
+    class_names=[str(c) for c in tree.classes_],
+    filled=True,
+    rounded=True,
+    proportion=True,
+)
+plt.tight_layout(); plt.show()</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::12" data-search="how would you trace one record through the displayed split conditions? read the root node&#x27;s condition (e.g., `debt_ratio &lt;= 0.42`) and compare the record&#x27;s exact feature value: go left if `true`, right if `false`. repeat at each subsequent internal node until reaching a leaf, then verify its class distribution (`value`) and predicted label match `tree.predict(row)`." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">12</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you trace one record through the displayed split conditions?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::12')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::12')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Read the root node&#x27;s condition (e.g., <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">debt_ratio &lt;= 0.42</code>) and compare the record&#x27;s exact feature value: go left if <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">True</code>, right if <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">False</code>. Repeat at each subsequent internal node until reaching a leaf, then verify its class distribution (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">value</code>) and predicted label match <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">tree.predict(row)</code>.</p>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::13" data-search="how do you interpret the samples and value entries in a plotted node? `samples` reports the count (or percentage when `proportion=true`) of training observations reaching that node. `value` shows the distribution across `tree.classes_` in order—raw counts for unweighted trees, weighted sums if `class_weight`/`sample_weight` is set, or fractions when `proportion=true` (in scikit-learn ≥1.4, normalized proportions can appear directly inside leaves)." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">13</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How do you interpret the samples and value entries in a plotted node?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::13')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::13')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300"><code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">samples</code> reports the count (or percentage when <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">proportion=True</code>) of training observations reaching that node. <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">value</code> shows the distribution across <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">tree.classes_</code> in order—raw counts for unweighted trees, weighted sums if <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">class_weight</code>/<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">sample_weight</code> is set, or fractions when <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">proportion=True</code> (in scikit-learn ≥1.4, normalized proportions can appear directly inside leaves).</p>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::14" data-search="how is a predicted class probability related to the examples in a leaf? for an unweighted tree, `p(y = k | leaf)` equals `n_k ÷ n_leaf`—the fraction of training examples in that leaf belonging to class `k`. when `sample_weight` or `class_weight=&quot;balanced&quot;` is used, weighted counts replace raw counts. note that shallow or pure tiny leaves often give poorly calibrated extreme probabilities (`0.0` or `1.0`)." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">14</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How is a predicted class probability related to the examples in a leaf?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::14')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::14')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">For an unweighted tree, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">P(y = k | leaf)</code> equals <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">n_k ÷ n_leaf</code>—the fraction of training examples in that leaf belonging to class <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">k</code>. When <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">sample_weight</code> or <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">class_weight=&quot;balanced&quot;</code> is used, weighted counts replace raw counts. Note that shallow or pure tiny leaves often give poorly calibrated extreme probabilities (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">0.0</code> or <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">1.0</code>).</p>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::15" data-search="what signs suggest that a tree memorized training rows? classic overfitting symptoms include near-100% training accuracy paired with a large validation drop, excessive depth, dozens of pure leaves holding only 1–3 samples, and erratic predictions when minor noise is added to input values. verify with learning/validation curves and prune via `max_depth`, `min_samples_leaf`, or `ccp_alpha`." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">15</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What signs suggest that a tree memorized training rows?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::15')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::15')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Classic overfitting symptoms include near-100% training accuracy paired with a large validation drop, excessive depth, dozens of pure leaves holding only 1–3 samples, and erratic predictions when minor noise is added to input values. Verify with learning/validation curves and prune via <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">max_depth</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">min_samples_leaf</code>, or <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">ccp_alpha</code>.</p>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::16" data-search="how would you select a depth using validation recall? sweep candidate `max_depth` values using identical `stratifiedkfold` splits scored on recall, and inspect precision, false-positive volume, and fold variance alongside recall—picking strictly on recall alone risks choosing a degenerate tree that flags almost everything positive.
+
+```python
+from sklearn.model_selection import stratifiedkfold, cross_validate
+from sklearn.tree import decisiontreeclassifier
+
+cv = stratifiedkfold(n_splits=5, shuffle=true, random_state=42)
+for depth in [2, 3, 4, 6, 8, none]:
+    res = cross_validate(
+        decisiontreeclassifier(max_depth=depth, min_samples_leaf=5, random_state=42),
+        x_train, y_train, cv=cv, scoring=[&quot;recall&quot;, &quot;precision&quot;]
+    )
+    print(f&quot;d={str(depth):&gt;4} | recall={res[&#x27;test_recall&#x27;].mean():.3f} | prec={res[&#x27;test_precision&#x27;].mean():.3f}&quot;)
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">16</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you select a depth using validation recall?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::16')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::16')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Sweep candidate <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">max_depth</code> values using identical <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">StratifiedKFold</code> splits scored on recall, and inspect precision, false-positive volume, and fold variance alongside recall—picking strictly on recall alone risks choosing a degenerate tree that flags almost everything positive.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>from sklearn.model_selection import StratifiedKFold, cross_validate
+from sklearn.tree import DecisionTreeClassifier
+
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+for depth in [2, 3, 4, 6, 8, None]:
+    res = cross_validate(
+        DecisionTreeClassifier(max_depth=depth, min_samples_leaf=5, random_state=42),
+        X_train, y_train, cv=cv, scoring=[&quot;recall&quot;, &quot;precision&quot;]
+    )
+    print(f&quot;d={str(depth):&gt;4} | recall={res[&#x27;test_recall&#x27;].mean():.3f} | prec={res[&#x27;test_precision&#x27;].mean():.3f}&quot;)</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::17" data-search="why can small data changes produce different root splits? because trees split greedily and discretely, multiple candidate features often achieve nearly identical impurity reductions near the root. adding, deleting, or perturbing a few training rows can slightly tip the balance toward a different feature, cascading into a completely different tree structure below—the core reason single trees have high variance." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">17</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Why can small data changes produce different root splits?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::17')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::17')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Because trees split greedily and discretely, multiple candidate features often achieve nearly identical impurity reductions near the root. Adding, deleting, or perturbing a few training rows can slightly tip the balance toward a different feature, cascading into a completely different tree structure below—the core reason single trees have high variance.</p>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::18" data-search="when would a shallow tree be preferable to a more accurate forest? choose a shallow tree when stakeholders or regulators require exact, human-auditable `if–then` rules, ultra-low inference latency, or tiny memory footprint, and the validation loss relative to a forest is operationally negligible. when accuracy, probability calibration, or stability matters most, prefer random forest or gradient boosting with shap explanations." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">18</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">When would a shallow tree be preferable to a more accurate forest?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::18')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::18')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Choose a shallow tree when stakeholders or regulators require exact, human-auditable <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">if–then</code> rules, ultra-low inference latency, or tiny memory footprint, and the validation loss relative to a forest is operationally negligible. When accuracy, probability calibration, or stability matters most, prefer Random Forest or gradient boosting with SHAP explanations.</p>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::19" data-search="how would you use `plot_tree` to show only the first few levels of a large fitted tree without retraining it? pass `max_depth=2` directly to `plot_tree(...)`—that parameter only truncates the visual rendering with `(...)` placeholders for deeper subtrees and does not modify or refit the underlying estimator.
+
+```python
+plot_tree(
+    tree,
+    max_depth=2,
+    feature_names=list(x_train.columns),
+    class_names=[str(c) for c in tree.classes_],
+    filled=true,
+)
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">19</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you use <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plot_tree</code> to show only the first few levels of a large fitted tree without retraining it?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::19')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::19')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Pass <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">max_depth=2</code> directly to <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plot_tree(...)</code>—that parameter only truncates the visual rendering with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">(...)</code> placeholders for deeper subtrees and does not modify or refit the underlying estimator.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>plot_tree(
+    tree,
+    max_depth=2,
+    feature_names=list(X_train.columns),
+    class_names=[str(c) for c in tree.classes_],
+    filled=True,
+)</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="03_ml/11_decision_trees::20" data-search="how would you calculate the predicted class for a leaf with 18 nondefaults and 7 defaults using an unweighted tree? total leaf samples equal `18 + 7 = 25`. class proportions are `18 ÷ 25 = 0.72` (72% nondefault) and `7 ÷ 25 = 0.28` (28% default), so at the default majority/0.50 rule the tree predicts **nondefault** with probability `0.72`. (note: under a cost-sensitive threshold of `0.25`, the same leaf would instead trigger a default alert.)" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">20</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you calculate the predicted class for a leaf with 18 nondefaults and 7 defaults using an unweighted tree?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '03_ml/11_decision_trees::20')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '03_ml/11_decision_trees::20')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Total leaf samples equal <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">18 + 7 = 25</code>. Class proportions are <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">18 ÷ 25 = 0.72</code> (72% nondefault) and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">7 ÷ 25 = 0.28</code> (28% default), so at the default majority/0.50 rule the tree predicts <strong class="font-semibold text-slate-900 dark:text-slate-100">nondefault</strong> with probability <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">0.72</code>. (Note: under a cost-sensitive threshold of <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">0.25</code>, the same leaf would instead trigger a default alert.)</p>
+        </div>
+      </article>
+    </section>
+
+    <nav class="topic-nav mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <a href="../../03_ml/10_bias_variance/index.html" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors">← Bias-Variance</a>
+      <a href="../../03_ml/12_random_forest/index.html" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors text-right">Random Forest →</a>
+    </nav>
+  </main>
+
+  <button type="button" id="minExitBtn" onclick="toggleMinimal()" title="Exit Minimal View (M)" class="fixed bottom-4 right-4 z-50 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900/80 dark:bg-slate-100/85 text-white dark:text-slate-900 shadow-lg opacity-40 hover:opacity-100 transition-opacity backdrop-blur">
+    Exit Minimal (M)
+  </button>
+
+  <script>
+    const TOPIC_ID = "03_ml/11_decision_trees";
+    const TOTAL = 20;
+    const loadSet = (k) => new Set(JSON.parse(localStorage.getItem(k) || '[]'));
+    const saveSet = (k, s) => localStorage.setItem(k, JSON.stringify([...s]));
+    let learned = loadSet('iq_learned');
+    let bookmarks = loadSet('iq_bookmarks');
+
+    function syncUI() {
+      let done = 0;
+      document.querySelectorAll('.qa-card').forEach(card => {
+        const id = card.dataset.qid;
+        const isL = learned.has(id);
+        const isB = bookmarks.has(id);
+        if (isL) done++;
+        const ln = card.querySelector('.ln-btn');
+        const bm = card.querySelector('.bm-btn');
+        ln.className = 'ln-btn p-1.5 rounded-lg transition-colors ' + (isL ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950 font-bold' : 'text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800');
+        bm.textContent = isB ? '★' : '☆';
+        bm.className = 'bm-btn p-1.5 rounded-lg transition-colors ' + (isB ? 'text-amber-500 bg-amber-50 dark:bg-amber-950' : 'text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800');
+        card.classList.toggle('ring-1', isL);
+        card.classList.toggle('ring-emerald-400/50', isL);
+      });
+      document.getElementById('learnedStat').textContent = done + ' / ' + TOTAL + ' learned';
+      document.getElementById('progBar').style.width = (TOTAL ? Math.round(done / TOTAL * 100) : 0) + '%';
+    }
+    function toggleLearned(btn, id) {
+      if (learned.has(id)) learned.delete(id); else learned.add(id);
+      saveSet('iq_learned', learned); syncUI();
+    }
+    function toggleBookmark(btn, id) {
+      if (bookmarks.has(id)) bookmarks.delete(id); else bookmarks.add(id);
+      saveSet('iq_bookmarks', bookmarks); syncUI();
+    }
+    function toggleAns(el) {
+      const card = el.closest('.qa-card');
+      const body = card.querySelector('.ans-body');
+      const chev = card.querySelector('.chev-btn');
+      const hidden = body.classList.toggle('hidden');
+      chev.style.transform = hidden ? 'rotate(-90deg)' : '';
+    }
+    function setAll(open) {
+      document.querySelectorAll('.qa-card').forEach(card => {
+        card.querySelector('.ans-body').classList.toggle('hidden', !open);
+        card.querySelector('.chev-btn').style.transform = open ? '' : 'rotate(-90deg)';
+      });
+    }
+    function filterCards() {
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      document.querySelectorAll('.qa-card').forEach(card => {
+        card.classList.toggle('hidden', q && !card.dataset.search.includes(q));
+      });
+      const jump = document.getElementById('globalSearchJump');
+      if (jump) {
+        jump.href = "../../all_interview_questions.html" + (q ? '?q=' + encodeURIComponent(document.getElementById('searchBox').value.trim()) : '');
+      }
+    }
+    function copyCode(btn) {
+      const text = btn.closest('div').nextElementSibling.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = old, 1200);
+      });
+    }
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('iq_theme', dark ? 'dark' : 'light');
+      document.getElementById('themeBtn').textContent = dark ? '☀️' : '🌙';
+    }
+    function toggleMinimal() {
+      const on = document.body.classList.toggle('minimal-mode');
+      localStorage.setItem('iq_minimal', on ? '1' : '0');
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        if (document.body.classList.contains('minimal-mode')) toggleMinimal();
+        document.getElementById('searchBox').focus();
+      } else if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        toggleMinimal();
+      }
+    });
+    if (localStorage.getItem('iq_minimal') === '1') document.body.classList.add('minimal-mode');
+    document.getElementById('themeBtn').textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+    syncUI();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>React — Interview Q&amp;A</title>
+  
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          brand: { 50:'#eef2ff', 100:'#e0e7ff', 500:'#6366f1', 600:'#4f46e5', 700:'#4338ca' }
+        }
+      }
+    }
+  };
+  (function(){
+    const t = localStorage.getItem('iq_theme');
+    if (t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  })();
+</script>
+
+  
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+  .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* Clean fallback styling if opened offline without Tailwind CDN */
+  .fallback-container { max-width: 64rem; margin: 0 auto; padding: 1rem; }
+  pre { background: #020617; color: #f1f5f9; padding: 0.875rem; border-radius: 0.5rem; overflow-x: auto; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.4); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.65); }
+  /* Minimal View (shortcut: m) — show only Q & A cards */
+  body.minimal-mode header,
+  body.minimal-mode aside,
+  body.minimal-mode #backdrop,
+  body.minimal-mode #topicIntro,
+  body.minimal-mode #viewHeader,
+  body.minimal-mode #pager,
+  body.minimal-mode nav.topic-nav,
+  body.minimal-mode .qa-meta,
+  body.minimal-mode .qa-actions,
+  body.minimal-mode .ans-label { display: none !important; }
+  body.minimal-mode main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem !important; }
+  body.minimal-mode .qa-card { box-shadow: none !important; }
+  body.minimal-mode #minExitBtn { display: inline-flex !important; }
+  #minExitBtn { display: none; }
+</style>
+
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 min-h-screen transition-colors">
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-sm min-w-0">
+        <a href="../../../all_interview_questions.html#05_full_stack/01_frontend/05_react" class="shrink-0 font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">← All Questions</a>
+        <span class="text-slate-300 dark:text-slate-600">/</span>
+        <span class="truncate text-slate-500 dark:text-slate-400">05 · Full-Stack Web</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./interview_questions.md" class="hidden sm:inline-block px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Q.md</a>
+        <a href="./answers.md" class="hidden sm:inline-block px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">A.md</a>
+        <button type="button" onclick="setAll(true)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900">Show All</button>
+        <button type="button" onclick="setAll(false)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Practice Mode</button>
+        <button type="button" onclick="toggleMinimal()" title="Toggle minimal Q&A view (M)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Minimal (M)</button>
+        <button type="button" onclick="toggleTheme()" id="themeBtn" title="Toggle theme" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <section id="topicIntro" class="mb-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-semibold mb-3 border border-indigo-100 dark:border-indigo-900">
+        05 · Full-Stack Web · 01_frontend/05_react
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">React</h1>
+      <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
+        <span><strong class="text-slate-900 dark:text-white">39</strong> questions</span>
+        <span>·</span>
+        <span><strong class="text-slate-900 dark:text-white">9</strong> with code</span>
+        
+        
+        <span>·</span>
+        <span id="learnedStat" class="text-emerald-600 dark:text-emerald-400 font-medium">0 / 39 learned</span>
+      </div>
+      <div class="mt-3 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        <div id="progBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width:0%"></div>
+      </div>
+      <div class="mt-5 flex flex-col sm:flex-row gap-2">
+        <input id="searchBox" type="search" oninput="filterCards()" placeholder="Filter questions in React... (press /)" class="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+        <a id="globalSearchJump" href="../../../all_interview_questions.html" class="shrink-0 inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-xs font-semibold">Search all 3,044 Q ↗</a>
+      </div>
+    </section>
+
+    <section id="cardsWrap" class="space-y-4">
+      
+      <article data-qid="05_full_stack/01_frontend/05_react::1" data-search="what makes a function a react component? a react function component is a javascript function whose name starts with an uppercase letter (so jsx treats it as a custom component rather than a built-in html tag), accepts a `props` object, and returns renderable react output (`jsx`, strings, numbers, arrays, portals, or `null`). react calls it during rendering, so it should behave as a pure function of props, state, and context with no render-time side effects." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">1</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What makes a function a React component?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::1')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::1')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">A React function component is a JavaScript function whose name starts with an uppercase letter (so JSX treats it as a custom component rather than a built-in HTML tag), accepts a <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">props</code> object, and returns renderable React output (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">JSX</code>, strings, numbers, arrays, portals, or <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">null</code>). React calls it during rendering, so it should behave as a pure function of props, state, and context with no render-time side effects.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::2" data-search="how does jsx represent a tree of elements? jsx is syntactic sugar compiled (via the automatic runtime) into calls such as `_jsx(type, props)` that return plain, lightweight javascript objects describing `{ type, props, key }`. react builds this virtual element tree on each render and compares it against the previous tree to compute the minimal dom mutations needed. it never injects raw html strings by default, which is why text interpolation is xss-safe." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">2</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How does JSX represent a tree of elements?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::2')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::2')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">JSX is syntactic sugar compiled (via the automatic runtime) into calls such as <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">_jsx(type, props)</code> that return plain, lightweight JavaScript objects describing <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">{ type, props, key }</code>. React builds this virtual element tree on each render and compares it against the previous tree to compute the minimal DOM mutations needed. It never injects raw HTML strings by default, which is why text interpolation is XSS-safe.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::3" data-search="what can go wrong when a component copies a prop into state and the parent later updates it? `usestate(initialprop)` only reads its argument during the initial mount, so subsequent prop updates from the parent are silently ignored and the component displays stale data. trying to &quot;patch&quot; it with a `useeffect` sync causes an extra render pass and can clobber in-progress user edits. either derive directly from the prop, lift state to the parent, or pass a `key` to intentionally reset the component when the identity changes." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">3</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What can go wrong when a component copies a prop into state and the parent later updates it?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::3')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::3')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300"><code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useState(initialProp)</code> only reads its argument during the initial mount, so subsequent prop updates from the parent are silently ignored and the component displays stale data. Trying to &quot;patch&quot; it with a <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useEffect</code> sync causes an extra render pass and can clobber in-progress user edits. Either derive directly from the prop, lift state to the parent, or pass a <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">key</code> to intentionally reset the component when the identity changes.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::4" data-search="how would you explain the difference between controlled inputs and uncontrolled inputs? a controlled input takes its current `value` from react state and updates it through `onchange`, making react the single source of truth—ideal for live validation, formatting, or conditional submit buttons. an uncontrolled input stores its own state inside the dom node (seeded via `defaultvalue`) and is read on submit using a ref or `formdata`. controlled gives tighter coordination; uncontrolled keeps simple forms lighter and reduces keystroke rerenders." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">4</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you explain the difference between controlled inputs and uncontrolled inputs?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::4')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::4')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">A controlled input takes its current <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">value</code> from React state and updates it through <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">onChange</code>, making React the single source of truth—ideal for live validation, formatting, or conditional submit buttons. An uncontrolled input stores its own state inside the DOM node (seeded via <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">defaultValue</code>) and is read on submit using a ref or <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">FormData</code>. Controlled gives tighter coordination; uncontrolled keeps simple forms lighter and reduces keystroke rerenders.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::5" data-search="how do state and refs differ? updating state (`usestate` / `usereducer`) preserves a value across renders **and** schedules a component rerender so the ui reflects the change. mutating a ref (`ref.current`) also persists across renders, but silently—react never rerenders when it changes. use state for anything rendered in jsx, and refs for dom element handles, timer ids, previous values, or mutable caches." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">5</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How do state and refs differ?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::5')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::5')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Updating state (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useState</code> / <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useReducer</code>) preserves a value across renders <strong class="font-semibold text-slate-900 dark:text-slate-100">and</strong> schedules a component rerender so the UI reflects the change. Mutating a ref (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">ref.current</code>) also persists across renders, but silently—React never rerenders when it changes. Use state for anything rendered in JSX, and refs for DOM element handles, timer IDs, previous values, or mutable caches.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::6" data-search="what distinguishes conditional rendering from css hiding? conditional rendering (`isopen &amp;&amp; &lt;panel /&gt;`) omits the component from the react tree entirely, so toggling it off unmounts the component, runs effect cleanups, discards local state, and frees memory. css hiding (`hidden` or `display: none`) keeps the component mounted and preserves its internal state, focus history, and active subscriptions. choose css hiding when toggling tabs that must keep unsaved drafts intact; choose conditional rendering for heavy or rarely opened views." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">6</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What distinguishes conditional rendering from CSS hiding?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::6')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::6')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Conditional rendering (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">isOpen &amp;&amp; &lt;Panel /&gt;</code>) omits the component from the React tree entirely, so toggling it off unmounts the component, runs effect cleanups, discards local state, and frees memory. CSS hiding (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">hidden</code> or <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">display: none</code>) keeps the component mounted and preserves its internal state, focus history, and active subscriptions. Choose CSS hiding when toggling tabs that must keep unsaved drafts intact; choose conditional rendering for heavy or rarely opened views.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::7" data-search="when would you choose local state over context? keep state local (`usestate`) whenever only one component—or a parent and a couple of nearby children via props—needs it, because local updates rerender only that narrow subtree and keep components self-contained and easy to test. reach for context when many distant branches share low-churn data (such as current user, theme, or locale) and passing props through intermediate components genuinely obscures data flow." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">7</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">When would you choose local state over context?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::7')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::7')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Keep state local (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useState</code>) whenever only one component—or a parent and a couple of nearby children via props—needs it, because local updates rerender only that narrow subtree and keep components self-contained and easy to test. Reach for Context when many distant branches share low-churn data (such as current user, theme, or locale) and passing props through intermediate components genuinely obscures data flow.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::8" data-search="how does caching a computed value with `usememo` differ from caching a function with `usecallback`? `usememo(() =&gt; compute(a, b), [a, b])` invokes the factory function and caches its **return value**, recomputing only when dependencies change—useful for expensive derivations or stabilizing object/array references. `usecallback(fn, [a, b])` caches the **function reference itself** without calling it (equivalent to `usememo(() =&gt; fn, [a, b])`), preventing memoized children or effects that depend on that callback from seeing a new identity every render." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">8</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How does caching a computed value with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useMemo</code> differ from caching a function with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useCallback</code>?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::8')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::8')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300"><code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useMemo(() =&gt; compute(a, b), [a, b])</code> invokes the factory function and caches its <strong class="font-semibold text-slate-900 dark:text-slate-100">return value</strong>, recomputing only when dependencies change—useful for expensive derivations or stabilizing object/array references. <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useCallback(fn, [a, b])</code> caches the <strong class="font-semibold text-slate-900 dark:text-slate-100">function reference itself</strong> without calling it (equivalent to <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useMemo(() =&gt; fn, [a, b])</code>), preventing memoized children or effects that depend on that callback from seeing a new identity every render.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::9" data-search="how would you explain the difference between useeffect and uselayouteffect? `useeffect` runs asynchronously *after* react commits dom updates and the browser paints, so it never delays visual frames and should be the default for fetching, subscriptions, logging, and timers. `uselayouteffect` runs synchronously *after* dom mutations but *before* browser paint, blocking paint until it finishes. reserve `uselayouteffect` strictly for measuring layout geometry (like tooltip positioning) to eliminate visible flicker." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">9</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you explain the difference between useEffect and useLayoutEffect?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::9')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::9')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300"><code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useEffect</code> runs asynchronously <em>after</em> React commits DOM updates and the browser paints, so it never delays visual frames and should be the default for fetching, subscriptions, logging, and timers. <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useLayoutEffect</code> runs synchronously <em>after</em> DOM mutations but <em>before</em> browser paint, blocking paint until it finishes. Reserve <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useLayoutEffect</code> strictly for measuring layout geometry (like tooltip positioning) to eliminate visible flicker.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::10" data-search="how do client rendering and server rendering differ? client-side rendering (csr) ships a minimal html shell plus javascript, building the entire dom in the browser after the bundle loads and runs. server-side rendering (ssr) generates populated html on the server per request so users see meaningful content immediately (improving lcp and seo), then **hydrates** that markup in the browser by attaching event listeners and initializing interactive state." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">10</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How do client rendering and server rendering differ?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::10')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::10')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Client-side rendering (CSR) ships a minimal HTML shell plus JavaScript, building the entire DOM in the browser after the bundle loads and runs. Server-side rendering (SSR) generates populated HTML on the server per request so users see meaningful content immediately (improving LCP and SEO), then <strong class="font-semibold text-slate-900 dark:text-slate-100">hydrates</strong> that markup in the browser by attaching event listeners and initializing interactive state.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::11" data-search="what triggers a component render? a component renders in four scenarios: initial mounting, its own state changing (checked via `object.is`, so passing the identical reference bails out), its parent component rerendering (unless wrapped in `react.memo` with shallow-equal props), or a react context it subscribes to changing value. notably, changing a `ref` or an ordinary local variable never triggers a render." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">11</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What triggers a component render?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::11')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::11')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">A component renders in four scenarios: initial mounting, its own state changing (checked via <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Object.is</code>, so passing the identical reference bails out), its parent component rerendering (unless wrapped in <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">React.memo</code> with shallow-equal props), or a React Context it subscribes to changing value. Notably, changing a <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">ref</code> or an ordinary local variable never triggers a render.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::12" data-search="how does reconciliation use keys? keys give sibling elements a stable identity across renders so react knows which item was inserted, moved, updated, or deleted rather than blindly matching by array position. stable unique keys (like database ids) preserve each row&#x27;s dom node, focus, and internal state during reordering or filtering. conversely, changing a component&#x27;s `key` intentionally forces react to unmount the old instance and mount a brand-new one with fresh state." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">12</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How does reconciliation use keys?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::12')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::12')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Keys give sibling elements a stable identity across renders so React knows which item was inserted, moved, updated, or deleted rather than blindly matching by array position. Stable unique keys (like database IDs) preserve each row&#x27;s DOM node, focus, and internal state during reordering or filtering. Conversely, changing a component&#x27;s <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">key</code> intentionally forces React to unmount the old instance and mount a brand-new one with fresh state.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::13" data-search="why can array indices cause input state to follow the wrong row? if you render inputs with `key={index}` and then insert, delete, or reorder a row at the top, the new item at index `0` inherits the old component instance (and its local state or uncontrolled dom input value) that previously belonged to the old row `0`. always key dynamic or reorderable lists by a stable record id—index keys are safe only for purely static, non-editable lists." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">13</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Why can array indices cause input state to follow the wrong row?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::13')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::13')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">If you render inputs with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">key={index}</code> and then insert, delete, or reorder a row at the top, the new item at index <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">0</code> inherits the old component instance (and its local state or uncontrolled DOM input value) that previously belonged to the old row <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">0</code>. Always key dynamic or reorderable lists by a stable record ID—index keys are safe only for purely static, non-editable lists.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::14" data-search="why must hooks run in a stable order? react does not store hook state by variable name; it maintains an internal linked list indexed strictly by **call order** on every render. if a hook sits inside an `if`, loop, or early return and gets skipped on a later render, every subsequent hook reads the wrong slot&#x27;s state and crashes or silently corrupts data. always call hooks unconditionally at the top level of components or custom hooks." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">14</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Why must hooks run in a stable order?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::14')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::14')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">React does not store hook state by variable name; it maintains an internal linked list indexed strictly by <strong class="font-semibold text-slate-900 dark:text-slate-100">call order</strong> on every render. If a hook sits inside an <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">if</code>, loop, or early return and gets skipped on a later render, every subsequent hook reads the wrong slot&#x27;s state and crashes or silently corrupts data. Always call hooks unconditionally at the top level of components or custom hooks.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::15" data-search="how does a state update differ from assigning a local variable? local variables live only inside a single function invocation and reset to their initial expression on every render, and mutating them tells react nothing about needing to repaint. calling a state setter persists the new value in react&#x27;s fiber store across renders and enqueues a rerender so the updated ui is computed and committed." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">15</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How does a state update differ from assigning a local variable?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::15')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::15')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Local variables live only inside a single function invocation and reset to their initial expression on every render, and mutating them tells React nothing about needing to repaint. Calling a state setter persists the new value in React&#x27;s fiber store across renders and enqueues a rerender so the updated UI is computed and committed.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::16" data-search="what happens after three `setcount(count + 1)` calls in one click handler starting at zero? the final rendered `count` is **1**, not 3. state variables act as immutable snapshots for the current render, so all three calls evaluate `0 + 1` and queue the exact same value (`1`) before react batches them into a single rerender. to increment three times in one handler, pass a functional updater: `setcount(c =&gt; c + 1)`." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">16</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What happens after three <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">setCount(count + 1)</code> calls in one click handler starting at zero?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::16')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::16')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">The final rendered <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">count</code> is <strong class="font-semibold text-slate-900 dark:text-slate-100">1</strong>, not 3. State variables act as immutable snapshots for the current render, so all three calls evaluate <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">0 + 1</code> and queue the exact same value (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">1</code>) before React batches them into a single rerender. To increment three times in one handler, pass a functional updater: <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">setCount(c =&gt; c + 1)</code>.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::17" data-search="when is a functional state updater necessary? use the updater form (`setcount(prev =&gt; prev + 1)`) whenever the next state depends on the previous state and multiple updates might be queued before the next render—such as inside batched event handlers, loops, async callbacks, timers, or websocket listeners. passing a function instructs react to feed each call the latest queued value rather than a potentially stale closure snapshot." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">17</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">When is a functional state updater necessary?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::17')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::17')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Use the updater form (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">setCount(prev =&gt; prev + 1)</code>) whenever the next state depends on the previous state and multiple updates might be queued before the next render—such as inside batched event handlers, loops, async callbacks, timers, or WebSocket listeners. Passing a function instructs React to feed each call the latest queued value rather than a potentially stale closure snapshot.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::18" data-search="why should state objects be treated as immutable? react checks whether state changed by reference equality (`object.is(prev, next)`). if you mutate an object or array in place and pass the same reference back, react assumes nothing changed and skips rerendering completely. treating state as immutable also preserves past render snapshots for concurrent rendering, makes `react.memo`/`useeffect` comparisons reliable, and prevents subtle bugs when components share references." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">18</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Why should state objects be treated as immutable?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::18')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::18')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">React checks whether state changed by reference equality (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Object.is(prev, next)</code>). If you mutate an object or array in place and pass the same reference back, React assumes nothing changed and skips rerendering completely. Treating state as immutable also preserves past render snapshots for concurrent rendering, makes <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">React.memo</code>/<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useEffect</code> comparisons reliable, and prevents subtle bugs when components share references.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::19" data-search="how do you decide which component should own shared state? lift shared state to the **lowest common ancestor** of every component that needs to read or update it, passing the current value and setter (or domain callbacks) down as props. that creates a single source of truth without forcing unrelated higher-level branches to rerender. avoid lifting all the way to the root `app` unless the state is genuinely app-wide, in which case consider context or a store." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">19</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How do you decide which component should own shared state?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::19')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::19')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Lift shared state to the <strong class="font-semibold text-slate-900 dark:text-slate-100">lowest common ancestor</strong> of every component that needs to read or update it, passing the current value and setter (or domain callbacks) down as props. That creates a single source of truth without forcing unrelated higher-level branches to rerender. Avoid lifting all the way to the root <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">App</code> unless the state is genuinely app-wide, in which case consider Context or a store.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::20" data-search="what makes a value derived state? derived state is any value that can be computed deterministically from existing props or state—such as a filtered list, a shopping-cart total, or a `fullname` built from `firstname` and `lastname`. avoid duplicating it into separate `usestate` synchronized via `useeffect`, which risks desynchronization and extra renders; compute it inline during rendering (and wrap in `usememo` only if genuinely expensive)." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">20</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What makes a value derived state?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::20')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::20')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Derived state is any value that can be computed deterministically from existing props or state—such as a filtered list, a shopping-cart total, or a <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">fullName</code> built from <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">firstName</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">lastName</code>. Avoid duplicating it into separate <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useState</code> synchronized via <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useEffect</code>, which risks desynchronization and extra renders; compute it inline during rendering (and wrap in <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useMemo</code> only if genuinely expensive).</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::21" data-search="when does an effect cleanup run? react runs an effect&#x27;s cleanup function right before re-executing that effect with changed dependencies (cleaning up the *previous* render&#x27;s subscription, timer, or listener using its old closure values) and once more when the component unmounts. under development `&lt;strictmode&gt;`, react also runs an extra setup → cleanup → setup cycle on mount to catch missing or buggy teardown early." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">21</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">When does an effect cleanup run?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::21')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::21')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">React runs an effect&#x27;s cleanup function right before re-executing that effect with changed dependencies (cleaning up the <em>previous</em> render&#x27;s subscription, timer, or listener using its old closure values) and once more when the component unmounts. Under development <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&lt;StrictMode&gt;</code>, React also runs an extra setup → cleanup → setup cycle on mount to catch missing or buggy teardown early.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::22" data-search="why can an object in a dependency array cause repeated effects? react compares dependency arrays element-by-element using `object.is`. an inline object literal (`{ page: 1, sort: &#x27;asc&#x27; }`), array, or function created during render gets a brand-new memory reference every single time, so it fails equality even when its contents are identical—re-triggering the effect on every render (and risking an infinite loop if the effect sets state). extract primitive dependencies, define constants outside the component, or memoize with `usememo`." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">22</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Why can an object in a dependency array cause repeated effects?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::22')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::22')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">React compares dependency arrays element-by-element using <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Object.is</code>. An inline object literal (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">{ page: 1, sort: &#x27;asc&#x27; }</code>), array, or function created during render gets a brand-new memory reference every single time, so it fails equality even when its contents are identical—re-triggering the effect on every render (and risking an infinite loop if the effect sets state). Extract primitive dependencies, define constants outside the component, or memoize with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useMemo</code>.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::23" data-search="how can stale closures affect a timer? when `setinterval` or `settimeout` is created inside an effect with `[]` dependencies, its callback closes over the initial render&#x27;s state and props forever—so `setcount(count + 1)` repeatedly writes `1` instead of ticking upward. fix it with a functional updater (`setcount(c =&gt; c + 1)`), by adding the changing value to the dependency array (recreating the timer), or by reading a ref updated on commit." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">23</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How can stale closures affect a timer?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::23')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::23')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">When <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">setInterval</code> or <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">setTimeout</code> is created inside an effect with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">[]</code> dependencies, its callback closes over the initial render&#x27;s state and props forever—so <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">setCount(count + 1)</code> repeatedly writes <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">1</code> instead of ticking upward. Fix it with a functional updater (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">setCount(c =&gt; c + 1)</code>), by adding the changing value to the dependency array (recreating the timer), or by reading a ref updated on commit.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::24" data-search="why might an effect run an extra time in development? react `&lt;strictmode&gt;` intentionally mounts, runs effect cleanups, and remounts components once in development builds (never in production) to surface non-idempotent side effects—such as missing `abortcontroller` cancellation, leaked event listeners, or duplicate subscriptions. if double-running breaks a component, fix the cleanup logic rather than removing `&lt;strictmode&gt;` or papering over it with a `hasrun` ref." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">24</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Why might an effect run an extra time in development?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::24')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::24')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">React <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&lt;StrictMode&gt;</code> intentionally mounts, runs effect cleanups, and remounts components once in development builds (never in production) to surface non-idempotent side effects—such as missing <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">AbortController</code> cancellation, leaked event listeners, or duplicate subscriptions. If double-running breaks a component, fix the cleanup logic rather than removing <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&lt;StrictMode&gt;</code> or papering over it with a <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">hasRun</code> ref.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::25" data-search="how do you prevent a slow earlier search from overwriting later results? inside the search `useeffect`, create an `abortcontroller` (or a local `let cancelled = false` flag), pass `signal` to `fetch`, and abort/flip the flag in the cleanup function. when the promise settles, ignore `aborterror` and commit state only if the request is still active—preventing out-of-order network responses from flashing stale results under the newer query." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">25</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How do you prevent a slow earlier search from overwriting later results?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::25')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::25')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Inside the search <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useEffect</code>, create an <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">AbortController</code> (or a local <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">let cancelled = false</code> flag), pass <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">signal</code> to <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">fetch</code>, and abort/flip the flag in the cleanup function. When the promise settles, ignore <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">AbortError</code> and commit state only if the request is still active—preventing out-of-order network responses from flashing stale results under the newer query.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::26" data-search="what does an error boundary catch? an error boundary (implemented as a class component with `getderivedstatefromerror` / `componentdidcatch`, or a library like `react-error-boundary`) catches unexpected javascript errors thrown during rendering, lifecycle methods, and constructors of its descendant tree. it does **not** catch errors inside event handlers, `settimeout`/promises, server-side rendering, or errors thrown inside the error boundary itself—handle those with `try`/`catch` and error state." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">26</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What does an error boundary catch?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::26')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::26')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">An error boundary (implemented as a class component with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">getDerivedStateFromError</code> / <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">componentDidCatch</code>, or a library like <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">react-error-boundary</code>) catches unexpected JavaScript errors thrown during rendering, lifecycle methods, and constructors of its descendant tree. It does <strong class="font-semibold text-slate-900 dark:text-slate-100">not</strong> catch errors inside event handlers, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">setTimeout</code>/promises, server-side rendering, or errors thrown inside the error boundary itself—handle those with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">try</code>/<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">catch</code> and error state.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::27" data-search="what approach would you take to build a controlled form with field-level errors? store field values, touched flags, and error messages in state; validate fields on blur/change (once touched) and validate everything on submit. connect each error message programmatically via `aria-invalid` and `aria-describedby`, and use `novalidate` on `&lt;form&gt;` so custom error ux replaces inconsistent browser bubbles cleanly.
+
+```jsx
+function signupform({ onsubmit }) {
+  const [values, setvalues] = usestate({ email: &#x27;&#x27;, password: &#x27;&#x27; });
+  const [errors, seterrors] = usestate({});
+
+  function validate(v) {
+    const next = {};
+    if (!v.email.includes(&#x27;@&#x27;)) next.email = &#x27;enter a valid email address.&#x27;;
+    if (v.password.length &lt; 8) next.password = &#x27;use at least 8 characters.&#x27;;
+    return next;
+  }
+
+  function handlechange(e) {
+    const { name, value } = e.target;
+    setvalues((prev) =&gt; ({ ...prev, [name]: value }));
+    seterrors((prev) =&gt; ({ ...prev, [name]: undefined }));
+  }
+
+  function handlesubmit(e) {
+    e.preventdefault();
+    const nexterrors = validate(values);
+    seterrors(nexterrors);
+    if (object.keys(nexterrors).length === 0) onsubmit(values);
+  }
+
+  return (
+    &lt;form onsubmit={handlesubmit} novalidate&gt;
+      &lt;label htmlfor=&quot;email&quot;&gt;email&lt;/label&gt;
+      &lt;input
+        id=&quot;email&quot;
+        name=&quot;email&quot;
+        type=&quot;email&quot;
+        value={values.email}
+        onchange={handlechange}
+        aria-invalid={boolean(errors.email)}
+        aria-describedby={errors.email ? &#x27;email-err&#x27; : undefined}
+      /&gt;
+      {errors.email &amp;&amp; &lt;p id=&quot;email-err&quot; role=&quot;alert&quot;&gt;{errors.email}&lt;/p&gt;}
+
+      &lt;label htmlfor=&quot;password&quot;&gt;password&lt;/label&gt;
+      &lt;input
+        id=&quot;password&quot;
+        name=&quot;password&quot;
+        type=&quot;password&quot;
+        value={values.password}
+        onchange={handlechange}
+        aria-invalid={boolean(errors.password)}
+        aria-describedby={errors.password ? &#x27;pw-err&#x27; : undefined}
+      /&gt;
+      {errors.password &amp;&amp; &lt;p id=&quot;pw-err&quot; role=&quot;alert&quot;&gt;{errors.password}&lt;/p&gt;}
+
+      &lt;button type=&quot;submit&quot;&gt;create account&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">27</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What approach would you take to build a controlled form with field-level errors?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::27')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::27')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Store field values, touched flags, and error messages in state; validate fields on blur/change (once touched) and validate everything on submit. Connect each error message programmatically via <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">aria-invalid</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">aria-describedby</code>, and use <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">noValidate</code> on <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&lt;form&gt;</code> so custom error UX replaces inconsistent browser bubbles cleanly.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">jsx</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>function SignupForm({ onSubmit }) {
+  const [values, setValues] = useState({ email: &#x27;&#x27;, password: &#x27;&#x27; });
+  const [errors, setErrors] = useState({});
+
+  function validate(v) {
+    const next = {};
+    if (!v.email.includes(&#x27;@&#x27;)) next.email = &#x27;Enter a valid email address.&#x27;;
+    if (v.password.length &lt; 8) next.password = &#x27;Use at least 8 characters.&#x27;;
+    return next;
+  }
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setValues((prev) =&gt; ({ ...prev, [name]: value }));
+    setErrors((prev) =&gt; ({ ...prev, [name]: undefined }));
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const nextErrors = validate(values);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length === 0) onSubmit(values);
+  }
+
+  return (
+    &lt;form onSubmit={handleSubmit} noValidate&gt;
+      &lt;label htmlFor=&quot;email&quot;&gt;Email&lt;/label&gt;
+      &lt;input
+        id=&quot;email&quot;
+        name=&quot;email&quot;
+        type=&quot;email&quot;
+        value={values.email}
+        onChange={handleChange}
+        aria-invalid={Boolean(errors.email)}
+        aria-describedby={errors.email ? &#x27;email-err&#x27; : undefined}
+      /&gt;
+      {errors.email &amp;&amp; &lt;p id=&quot;email-err&quot; role=&quot;alert&quot;&gt;{errors.email}&lt;/p&gt;}
+
+      &lt;label htmlFor=&quot;password&quot;&gt;Password&lt;/label&gt;
+      &lt;input
+        id=&quot;password&quot;
+        name=&quot;password&quot;
+        type=&quot;password&quot;
+        value={values.password}
+        onChange={handleChange}
+        aria-invalid={Boolean(errors.password)}
+        aria-describedby={errors.password ? &#x27;pw-err&#x27; : undefined}
+      /&gt;
+      {errors.password &amp;&amp; &lt;p id=&quot;pw-err&quot; role=&quot;alert&quot;&gt;{errors.password}&lt;/p&gt;}
+
+      &lt;button type=&quot;submit&quot;&gt;Create account&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::28" data-search="how would you implement a reusable hook for fetching paginated records? accept primitive parameters (`page`, `pagesize`, `query`), track `{ data, total, loading, error }`, and abort stale requests whenever parameters change or the component unmounts. ignoring `aborterror` and guarding on `!controller.signal.aborted` prevents race conditions when users paginate rapidly.
+
+```jsx
+function usepaginatedrecords(page, query, pagesize = 20) {
+  const [state, setstate] = usestate({
+    data: [],
+    total: 0,
+    loading: true,
+    error: null,
+  });
+
+  useeffect(() =&gt; {
+    const controller = new abortcontroller();
+    const params = new urlsearchparams({ page, pagesize, q: query });
+
+    setstate((prev) =&gt; ({ ...prev, loading: true, error: null }));
+
+    fetch(`/api/records?${params}`, { signal: controller.signal })
+      .then((res) =&gt; {
+        if (!res.ok) throw new error(`http ${res.status}`);
+        return res.json();
+      })
+      .then((json) =&gt; {
+        if (!controller.signal.aborted) {
+          setstate({ data: json.items, total: json.total, loading: false, error: null });
+        }
+      })
+      .catch((err) =&gt; {
+        if (err.name !== &#x27;aborterror&#x27; &amp;&amp; !controller.signal.aborted) {
+          setstate((prev) =&gt; ({ ...prev, loading: false, error: err.message }));
+        }
+      });
+
+    return () =&gt; controller.abort();
+  }, [page, query, pagesize]);
+
+  return state;
+}
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">28</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you implement a reusable hook for fetching paginated records?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::28')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::28')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Accept primitive parameters (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">page</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">pageSize</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">query</code>), track <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">{ data, total, loading, error }</code>, and abort stale requests whenever parameters change or the component unmounts. Ignoring <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">AbortError</code> and guarding on <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">!controller.signal.aborted</code> prevents race conditions when users paginate rapidly.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">jsx</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>function usePaginatedRecords(page, query, pageSize = 20) {
+  const [state, setState] = useState({
+    data: [],
+    total: 0,
+    loading: true,
+    error: null,
+  });
+
+  useEffect(() =&gt; {
+    const controller = new AbortController();
+    const params = new URLSearchParams({ page, pageSize, q: query });
+
+    setState((prev) =&gt; ({ ...prev, loading: true, error: null }));
+
+    fetch(`/api/records?${params}`, { signal: controller.signal })
+      .then((res) =&gt; {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((json) =&gt; {
+        if (!controller.signal.aborted) {
+          setState({ data: json.items, total: json.total, loading: false, error: null });
+        }
+      })
+      .catch((err) =&gt; {
+        if (err.name !== &#x27;AbortError&#x27; &amp;&amp; !controller.signal.aborted) {
+          setState((prev) =&gt; ({ ...prev, loading: false, error: err.message }));
+        }
+      });
+
+    return () =&gt; controller.abort();
+  }, [page, query, pageSize]);
+
+  return state;
+}</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::29" data-search="how would you write code to update one ticket in an array without mutating the original? use a functional updater with `array.prototype.map()`, returning a shallow clone only for the matching ticket id and reusing untouched ticket objects verbatim so memoized rows avoid unnecessary rerenders.
+
+```jsx
+function updateticketstatus(settickets, id, status) {
+  settickets((prev) =&gt;
+    prev.map((ticket) =&gt; (ticket.id === id ? { ...ticket, status } : ticket))
+  );
+}
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">29</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you write code to update one ticket in an array without mutating the original?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::29')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::29')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Use a functional updater with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Array.prototype.map()</code>, returning a shallow clone only for the matching ticket ID and reusing untouched ticket objects verbatim so memoized rows avoid unnecessary rerenders.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">jsx</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>function updateTicketStatus(setTickets, id, status) {
+  setTickets((prev) =&gt;
+    prev.map((ticket) =&gt; (ticket.id === id ? { ...ticket, status } : ticket))
+  );
+}</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::30" data-search="how would you preserve form state across tab changes? either lift the draft state into the parent above the tabs (so unmounting inactive tab panels loses nothing) or keep tab panels mounted and hide inactive ones with the `hidden` attribute—preserving uncontrolled dom values, focus, and scroll position too. lifting state is usually cleaner when multiple tabs validate or submit together.
+
+```jsx
+function tabbedform() {
+  const [tab, settab] = usestate(&#x27;profile&#x27;);
+  const [draft, setdraft] = usestate({ name: &#x27;&#x27;, bio: &#x27;&#x27; });
+
+  return (
+    &lt;&gt;
+      &lt;div hidden={tab !== &#x27;profile&#x27;}&gt;
+        &lt;profiletab draft={draft} onchange={setdraft} /&gt;
+      &lt;/div&gt;
+      &lt;div hidden={tab !== &#x27;bio&#x27;}&gt;
+        &lt;biotab draft={draft} onchange={setdraft} /&gt;
+      &lt;/div&gt;
+    &lt;/&gt;
+  );
+}
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">30</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you preserve form state across tab changes?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::30')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::30')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Either lift the draft state into the parent above the tabs (so unmounting inactive tab panels loses nothing) or keep tab panels mounted and hide inactive ones with the <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">hidden</code> attribute—preserving uncontrolled DOM values, focus, and scroll position too. Lifting state is usually cleaner when multiple tabs validate or submit together.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">jsx</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>function TabbedForm() {
+  const [tab, setTab] = useState(&#x27;profile&#x27;);
+  const [draft, setDraft] = useState({ name: &#x27;&#x27;, bio: &#x27;&#x27; });
+
+  return (
+    &lt;&gt;
+      &lt;div hidden={tab !== &#x27;profile&#x27;}&gt;
+        &lt;ProfileTab draft={draft} onChange={setDraft} /&gt;
+      &lt;/div&gt;
+      &lt;div hidden={tab !== &#x27;bio&#x27;}&gt;
+        &lt;BioTab draft={draft} onChange={setDraft} /&gt;
+      &lt;/div&gt;
+    &lt;/&gt;
+  );
+}</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::31" data-search="how could you reset a detail panel when the selected document changes? pass `key={document.id}` directly to the detail panel component. whenever `document.id` changes, react automatically unmounts the old instance and mounts a fresh one, resetting all local state, form drafts, and scroll/expansion state in one line without brittle `useeffect` resets.
+
+```jsx
+&lt;documentdetailpanel key={selecteddoc.id} doc={selecteddoc} /&gt;
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">31</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How could you reset a detail panel when the selected document changes?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::31')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::31')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Pass <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">key={document.id}</code> directly to the detail panel component. Whenever <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">document.id</code> changes, React automatically unmounts the old instance and mounts a fresh one, resetting all local state, form drafts, and scroll/expansion state in one line without brittle <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useEffect</code> resets.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">jsx</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>&lt;DocumentDetailPanel key={selectedDoc.id} doc={selectedDoc} /&gt;</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::32" data-search="what approach would you take to focus an input after opening a dialog? attach a ref to the input inside the dialog and call `inputref.current?.focus()` inside a `useeffect` keyed on `isopen` (after the dialog mounts in the dom). for modal ux, also restore focus to the trigger button when the dialog closes—or use the native `&lt;dialog&gt;` element&#x27;s `showmodal()`.
+
+```jsx
+function searchdialog({ isopen, onclose }) {
+  const inputref = useref(null);
+
+  useeffect(() =&gt; {
+    if (isopen) inputref.current?.focus();
+  }, [isopen]);
+
+  if (!isopen) return null;
+
+  return (
+    &lt;div role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;search&quot;&gt;
+      &lt;input ref={inputref} type=&quot;search&quot; placeholder=&quot;search docs...&quot; /&gt;
+      &lt;button type=&quot;button&quot; onclick={onclose}&gt;close&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">32</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What approach would you take to focus an input after opening a dialog?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::32')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::32')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Attach a ref to the input inside the dialog and call <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">inputRef.current?.focus()</code> inside a <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useEffect</code> keyed on <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">isOpen</code> (after the dialog mounts in the DOM). For modal UX, also restore focus to the trigger button when the dialog closes—or use the native <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&lt;dialog&gt;</code> element&#x27;s <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">showModal()</code>.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">jsx</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>function SearchDialog({ isOpen, onClose }) {
+  const inputRef = useRef(null);
+
+  useEffect(() =&gt; {
+    if (isOpen) inputRef.current?.focus();
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  return (
+    &lt;div role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;Search&quot;&gt;
+      &lt;input ref={inputRef} type=&quot;search&quot; placeholder=&quot;Search docs...&quot; /&gt;
+      &lt;button type=&quot;button&quot; onClick={onClose}&gt;Close&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::33" data-search="how would you render partial streaming answers without losing prior text? append each incoming chunk using a functional state updater (`prev =&gt; prev + chunk`) so fast back-to-back events never overwrite each other with a stale closure snapshot. tag or abort streams with an `abortcontroller` so starting a new prompt never interleaves old chunks into the new answer.
+
+```jsx
+async function streamanswer(url, signal, setanswer) {
+  setanswer(&#x27;&#x27;);
+  const res = await fetch(url, { signal });
+  if (!res.ok || !res.body) throw new error(`http ${res.status}`);
+
+  const reader = res.body.getreader();
+  const decoder = new textdecoder();
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    const chunk = decoder.decode(value, { stream: true });
+    if (!signal.aborted) {
+      setanswer((prev) =&gt; prev + chunk);
+    }
+  }
+}
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">33</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you render partial streaming answers without losing prior text?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::33')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::33')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Append each incoming chunk using a functional state updater (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">prev =&gt; prev + chunk</code>) so fast back-to-back events never overwrite each other with a stale closure snapshot. Tag or abort streams with an <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">AbortController</code> so starting a new prompt never interleaves old chunks into the new answer.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">jsx</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>async function streamAnswer(url, signal, setAnswer) {
+  setAnswer(&#x27;&#x27;);
+  const res = await fetch(url, { signal });
+  if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    const chunk = decoder.decode(value, { stream: true });
+    if (!signal.aborted) {
+      setAnswer((prev) =&gt; prev + chunk);
+    }
+  }
+}</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::34" data-search="how would you write code to split a large dashboard into lazily loaded components? use `react.lazy()` with dynamic `import()` at module scope (never inside the component body, which would recreate the lazy wrapper every render) and wrap the panel in `&lt;suspense&gt;` plus an error boundary to handle failed chunk fetches gracefully.
+
+```jsx
+import { lazy, suspense } from &#x27;react&#x27;;
+
+const revenuechart = lazy(() =&gt; import(&#x27;./revenuechart&#x27;));
+
+export function dashboard({ showchart }) {
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;overview&lt;/h1&gt;
+      {showchart &amp;&amp; (
+        &lt;errorboundary fallback={&lt;p&gt;could not load chart.&lt;/p&gt;}&gt;
+          &lt;suspense fallback={&lt;p&gt;loading chart…&lt;/p&gt;}&gt;
+            &lt;revenuechart /&gt;
+          &lt;/suspense&gt;
+        &lt;/errorboundary&gt;
+      )}
+    &lt;/main&gt;
+  );
+}
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">34</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you write code to split a large dashboard into lazily loaded components?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::34')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::34')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Use <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">React.lazy()</code> with dynamic <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">import()</code> at module scope (never inside the component body, which would recreate the lazy wrapper every render) and wrap the panel in <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&lt;Suspense&gt;</code> plus an error boundary to handle failed chunk fetches gracefully.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">jsx</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>import { lazy, Suspense } from &#x27;react&#x27;;
+
+const RevenueChart = lazy(() =&gt; import(&#x27;./RevenueChart&#x27;));
+
+export function Dashboard({ showChart }) {
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;Overview&lt;/h1&gt;
+      {showChart &amp;&amp; (
+        &lt;ErrorBoundary fallback={&lt;p&gt;Could not load chart.&lt;/p&gt;}&gt;
+          &lt;Suspense fallback={&lt;p&gt;Loading chart…&lt;/p&gt;}&gt;
+            &lt;RevenueChart /&gt;
+          &lt;/Suspense&gt;
+        &lt;/ErrorBoundary&gt;
+      )}
+    &lt;/main&gt;
+  );
+}</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::35" data-search="how would you test a component that moves from loading to an empty result? control the fetch promise explicitly with a deferred resolver so you can assert the loading state deterministically before resolution, then resolve with an empty array and await the empty message while asserting the loading indicator disappears.
+
+```jsx
+test(&#x27;shows empty state after loading finishes&#x27;, async () =&gt; {
+  let resolvefetch;
+  const pending = new promise((res) =&gt; { resolvefetch = res; });
+  vi.spyon(globalthis, &#x27;fetch&#x27;).mockreturnvalueonce(pending);
+
+  render(&lt;ticketlist /&gt;);
+  expect(screen.getbyrole(&#x27;status&#x27;)).tohavetextcontent(/loading/i);
+
+  resolvefetch(new response(json.stringify([]), { status: 200 }));
+
+  expect(await screen.findbytext(/no tickets found/i)).tobeinthedocument();
+  expect(screen.querybyrole(&#x27;status&#x27;)).not.tobeinthedocument();
+});
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">35</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you test a component that moves from loading to an empty result?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::35')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::35')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Control the fetch promise explicitly with a deferred resolver so you can assert the loading state deterministically before resolution, then resolve with an empty array and await the empty message while asserting the loading indicator disappears.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">jsx</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>test(&#x27;shows empty state after loading finishes&#x27;, async () =&gt; {
+  let resolveFetch;
+  const pending = new Promise((res) =&gt; { resolveFetch = res; });
+  vi.spyOn(globalThis, &#x27;fetch&#x27;).mockReturnValueOnce(pending);
+
+  render(&lt;TicketList /&gt;);
+  expect(screen.getByRole(&#x27;status&#x27;)).toHaveTextContent(/loading/i);
+
+  resolveFetch(new Response(JSON.stringify([]), { status: 200 }));
+
+  expect(await screen.findByText(/no tickets found/i)).toBeInTheDocument();
+  expect(screen.queryByRole(&#x27;status&#x27;)).not.toBeInTheDocument();
+});</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::36" data-search="how can context changes cause unnecessary renders? every consumer calling `usecontext(ctx)` rerenders whenever the provider&#x27;s `value` reference changes by `object.is`—even if that consumer only reads an unchanged property of a bundled context object. passing an inline literal `value={{ user, theme }}` creates a new object every render. split unrelated or high-frequency data into separate contexts (or state vs. dispatch contexts) and wrap object values in `usememo`." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">36</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How can context changes cause unnecessary renders?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::36')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::36')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Every consumer calling <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useContext(Ctx)</code> rerenders whenever the Provider&#x27;s <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">value</code> reference changes by <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Object.is</code>—even if that consumer only reads an unchanged property of a bundled context object. Passing an inline literal <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">value={{ user, theme }}</code> creates a new object every render. Split unrelated or high-frequency data into separate contexts (or state vs. dispatch contexts) and wrap object values in <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useMemo</code>.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::37" data-search="when does memoization cost more than rerendering? `react.memo`, `usememo`, and `usecallback` are not free: they allocate memory for cached closures/values and execute dependency comparisons on every render. on lightweight components, simple calculations, or components whose props change on almost every render anyway, memoization adds complexity and overhead with zero payoff. profile first and memoize measured bottlenecks, expensive trees, or referential dependencies." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">37</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">When does memoization cost more than rerendering?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::37')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::37')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300"><code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">React.memo</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useMemo</code>, and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useCallback</code> are not free: they allocate memory for cached closures/values and execute dependency comparisons on every render. On lightweight components, simple calculations, or components whose props change on almost every render anyway, memoization adds complexity and overhead with zero payoff. Profile first and memoize measured bottlenecks, expensive trees, or referential dependencies.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::38" data-search="how would you profile a slow filter affecting thousands of rows? record an interaction in the react devtools profiler (plus browser performance flame chart) to separate javascript filter time from react reconciliation and dom paint time. verify with production builds rather than slower dev builds, then measure one fix at a time: `usedeferredvalue`/`usetransition` for typing responsiveness, `usememo` on filtering, `react.memo` on rows, or list virtualization (windowing) when thousands of dom nodes are mounted." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">38</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you profile a slow filter affecting thousands of rows?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::38')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::38')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Record an interaction in the React DevTools Profiler (plus browser Performance flame chart) to separate JavaScript filter time from React reconciliation and DOM paint time. Verify with production builds rather than slower dev builds, then measure one fix at a time: <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useDeferredValue</code>/<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useTransition</code> for typing responsiveness, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useMemo</code> on filtering, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">React.memo</code> on rows, or list virtualization (windowing) when thousands of DOM nodes are mounted.</p>
+        </div>
+      </article>
+      <article data-qid="05_full_stack/01_frontend/05_react::39" data-search="what causes a hydration mismatch? a hydration mismatch occurs when the initial html rendered on the server differs from the first tree react produces on the client. common causes include `date.now()` / locale-formatted timestamps, `math.random()`, reading `window`/`localstorage` during render, browser extensions altering the dom, or invalid html nesting (like `&lt;p&gt;` inside `&lt;p&gt;`) that the browser auto-corrects. defer browser-only differences into `useeffect` or ensure identical deterministic inputs." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">39</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What causes a hydration mismatch?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '05_full_stack/01_frontend/05_react::39')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '05_full_stack/01_frontend/05_react::39')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">A hydration mismatch occurs when the initial HTML rendered on the server differs from the first tree React produces on the client. Common causes include <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Date.now()</code> / locale-formatted timestamps, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Math.random()</code>, reading <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">window</code>/<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">localStorage</code> during render, browser extensions altering the DOM, or invalid HTML nesting (like <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&lt;p&gt;</code> inside <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&lt;p&gt;</code>) that the browser auto-corrects. Defer browser-only differences into <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">useEffect</code> or ensure identical deterministic inputs.</p>
+        </div>
+      </article>
+    </section>
+
+    <nav class="topic-nav mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <a href="../../../05_full_stack/01_frontend/04_javascript/index.html" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors">← JavaScript</a>
+      <a href="../../../05_full_stack/01_frontend/06_redux/index.html" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors text-right">Redux →</a>
+    </nav>
+  </main>
+
+  <button type="button" id="minExitBtn" onclick="toggleMinimal()" title="Exit Minimal View (M)" class="fixed bottom-4 right-4 z-50 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900/80 dark:bg-slate-100/85 text-white dark:text-slate-900 shadow-lg opacity-40 hover:opacity-100 transition-opacity backdrop-blur">
+    Exit Minimal (M)
+  </button>
+
+  <script>
+    const TOPIC_ID = "05_full_stack/01_frontend/05_react";
+    const TOTAL = 39;
+    const loadSet = (k) => new Set(JSON.parse(localStorage.getItem(k) || '[]'));
+    const saveSet = (k, s) => localStorage.setItem(k, JSON.stringify([...s]));
+    let learned = loadSet('iq_learned');
+    let bookmarks = loadSet('iq_bookmarks');
+
+    function syncUI() {
+      let done = 0;
+      document.querySelectorAll('.qa-card').forEach(card => {
+        const id = card.dataset.qid;
+        const isL = learned.has(id);
+        const isB = bookmarks.has(id);
+        if (isL) done++;
+        const ln = card.querySelector('.ln-btn');
+        const bm = card.querySelector('.bm-btn');
+        ln.className = 'ln-btn p-1.5 rounded-lg transition-colors ' + (isL ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950 font-bold' : 'text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800');
+        bm.textContent = isB ? '★' : '☆';
+        bm.className = 'bm-btn p-1.5 rounded-lg transition-colors ' + (isB ? 'text-amber-500 bg-amber-50 dark:bg-amber-950' : 'text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800');
+        card.classList.toggle('ring-1', isL);
+        card.classList.toggle('ring-emerald-400/50', isL);
+      });
+      document.getElementById('learnedStat').textContent = done + ' / ' + TOTAL + ' learned';
+      document.getElementById('progBar').style.width = (TOTAL ? Math.round(done / TOTAL * 100) : 0) + '%';
+    }
+    function toggleLearned(btn, id) {
+      if (learned.has(id)) learned.delete(id); else learned.add(id);
+      saveSet('iq_learned', learned); syncUI();
+    }
+    function toggleBookmark(btn, id) {
+      if (bookmarks.has(id)) bookmarks.delete(id); else bookmarks.add(id);
+      saveSet('iq_bookmarks', bookmarks); syncUI();
+    }
+    function toggleAns(el) {
+      const card = el.closest('.qa-card');
+      const body = card.querySelector('.ans-body');
+      const chev = card.querySelector('.chev-btn');
+      const hidden = body.classList.toggle('hidden');
+      chev.style.transform = hidden ? 'rotate(-90deg)' : '';
+    }
+    function setAll(open) {
+      document.querySelectorAll('.qa-card').forEach(card => {
+        card.querySelector('.ans-body').classList.toggle('hidden', !open);
+        card.querySelector('.chev-btn').style.transform = open ? '' : 'rotate(-90deg)';
+      });
+    }
+    function filterCards() {
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      document.querySelectorAll('.qa-card').forEach(card => {
+        card.classList.toggle('hidden', q && !card.dataset.search.includes(q));
+      });
+      const jump = document.getElementById('globalSearchJump');
+      if (jump) {
+        jump.href = "../../../all_interview_questions.html" + (q ? '?q=' + encodeURIComponent(document.getElementById('searchBox').value.trim()) : '');
+      }
+    }
+    function copyCode(btn) {
+      const text = btn.closest('div').nextElementSibling.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = old, 1200);
+      });
+    }
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('iq_theme', dark ? 'dark' : 'light');
+      document.getElementById('themeBtn').textContent = dark ? '☀️' : '🌙';
+    }
+    function toggleMinimal() {
+      const on = document.body.classList.toggle('minimal-mode');
+      localStorage.setItem('iq_minimal', on ? '1' : '0');
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        if (document.body.classList.contains('minimal-mode')) toggleMinimal();
+        document.getElementById('searchBox').focus();
+      } else if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        toggleMinimal();
+      }
+    });
+    if (localStorage.getItem('iq_minimal') === '1') document.body.classList.add('minimal-mode');
+    document.getElementById('themeBtn').textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+    syncUI();
+  </script>
+</body>
+</html>
