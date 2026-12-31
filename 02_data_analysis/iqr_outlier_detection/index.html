@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IQR Outlier Detection — Interview Q&amp;A</title>
+  
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          brand: { 50:'#eef2ff', 100:'#e0e7ff', 500:'#6366f1', 600:'#4f46e5', 700:'#4338ca' }
+        }
+      }
+    }
+  };
+  (function(){
+    const t = localStorage.getItem('iq_theme');
+    if (t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  })();
+</script>
+
+  
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+  .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* Clean fallback styling if opened offline without Tailwind CDN */
+  .fallback-container { max-width: 64rem; margin: 0 auto; padding: 1rem; }
+  pre { background: #020617; color: #f1f5f9; padding: 0.875rem; border-radius: 0.5rem; overflow-x: auto; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.4); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.65); }
+  /* Minimal View (shortcut: m) — show only Q & A cards */
+  body.minimal-mode header,
+  body.minimal-mode aside,
+  body.minimal-mode #backdrop,
+  body.minimal-mode #topicIntro,
+  body.minimal-mode #viewHeader,
+  body.minimal-mode #pager,
+  body.minimal-mode nav.topic-nav,
+  body.minimal-mode .qa-meta,
+  body.minimal-mode .qa-actions,
+  body.minimal-mode .ans-label { display: none !important; }
+  body.minimal-mode main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem !important; }
+  body.minimal-mode .qa-card { box-shadow: none !important; }
+  body.minimal-mode #minExitBtn { display: inline-flex !important; }
+  #minExitBtn { display: none; }
+</style>
+
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 min-h-screen transition-colors">
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-sm min-w-0">
+        <a href="../../all_interview_questions.html#02_data_analysis/iqr_outlier_detection" class="shrink-0 font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">← All Questions</a>
+        <span class="text-slate-300 dark:text-slate-600">/</span>
+        <span class="truncate text-slate-500 dark:text-slate-400">02 · Data Analysis &amp; Math</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./interview_questions.md" class="hidden sm:inline-block px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Q.md</a>
+        <a href="./answers.md" class="hidden sm:inline-block px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">A.md</a>
+        <button type="button" onclick="setAll(true)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900">Show All</button>
+        <button type="button" onclick="setAll(false)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Practice Mode</button>
+        <button type="button" onclick="toggleMinimal()" title="Toggle minimal Q&A view (M)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Minimal (M)</button>
+        <button type="button" onclick="toggleTheme()" id="themeBtn" title="Toggle theme" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <section id="topicIntro" class="mb-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-semibold mb-3 border border-indigo-100 dark:border-indigo-900">
+        02 · Data Analysis &amp; Math · iqr_outlier_detection
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">IQR Outlier Detection</h1>
+      <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
+        <span><strong class="text-slate-900 dark:text-white">16</strong> questions</span>
+        <span>·</span>
+        <span><strong class="text-slate-900 dark:text-white">5</strong> with code</span>
+        <span>·</span><span class='text-amber-600 dark:text-amber-400 font-medium'>1 in Top 150</span>
+        
+        <span>·</span>
+        <span id="learnedStat" class="text-emerald-600 dark:text-emerald-400 font-medium">0 / 16 learned</span>
+      </div>
+      <div class="mt-3 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        <div id="progBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width:0%"></div>
+      </div>
+      <div class="mt-5">
+        <input id="searchBox" type="search" oninput="filterCards()" placeholder="Filter questions or answers in IQR Outlier Detection... (press /)" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+      </div>
+    </section>
+
+    <section id="cardsWrap" class="space-y-4">
+      
+      <article data-qid="02_data_analysis/iqr_outlier_detection::1" data-search="what does the interquartile range measure? the interquartile range is `iqr = q3 − q1`, which measures the spread of the middle 50% of ordered observations (between the 25th and 75th percentiles). because it ignores the top and bottom 25%, it resists extreme values far better than range or standard deviation. a common caveat is that it ignores tail shape completely, so two very skewed distributions can share the same iqr." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">1</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What does the interquartile range measure?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800">★ Top 150</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/iqr_outlier_detection::1')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/iqr_outlier_detection::1')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">The interquartile range is <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">IQR = Q3 − Q1</code>, which measures the spread of the middle 50% of ordered observations (between the 25th and 75th percentiles). Because it ignores the top and bottom 25%, it resists extreme values far better than range or standard deviation. A common caveat is that it ignores tail shape completely, so two very skewed distributions can share the same IQR.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/iqr_outlier_detection::2" data-search="how are quartiles estimated for a small even sample? sort the sample ascending and state your interpolation convention explicitly, because libraries disagree on small samples. one common textbook method splits the even sample in half and takes each half&#x27;s median, whereas numpy and pandas default to linear interpolation (`method=&quot;linear&quot;`), computing position `p × (n − 1)`. on small datasets (e.g., `n = 6`), these methods can yield noticeably different fences." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">2</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How are quartiles estimated for a small even sample?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/iqr_outlier_detection::2')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/iqr_outlier_detection::2')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Sort the sample ascending and state your interpolation convention explicitly, because libraries disagree on small samples. One common textbook method splits the even sample in half and takes each half&#x27;s median, whereas NumPy and Pandas default to linear interpolation (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">method=&quot;linear&quot;</code>), computing position <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">p × (n − 1)</code>. On small datasets (e.g., <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">n = 6</code>), these methods can yield noticeably different fences.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/iqr_outlier_detection::3" data-search="why use a median-based summary for skewed observations? the median depends on rank order rather than exact magnitudes, so adding or inflating a few extreme observations barely shifts it. in right-skewed data such as salaries or order values, the mean chases the tail and overstates the “typical” record, while the median and iqr remain stable anchors. still, keep mean and totals visible when total volume or tail cost drives business decisions." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">3</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Why use a median-based summary for skewed observations?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/iqr_outlier_detection::3')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/iqr_outlier_detection::3')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">The median depends on rank order rather than exact magnitudes, so adding or inflating a few extreme observations barely shifts it. In right-skewed data such as salaries or order values, the mean chases the tail and overstates the “typical” record, while the median and IQR remain stable anchors. Still, keep mean and totals visible when total volume or tail cost drives business decisions.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/iqr_outlier_detection::4" data-search="how do iqr fences compare with z-score cutoffs? iqr fences rely on quartiles (`q1 − 1.5 × iqr` and `q3 + 1.5 × iqr`), making them non-parametric and resistant to masking by extreme outliers. z-score cutoffs (e.g., `|z| &gt; 3`) rely on the mean and standard deviation, which assume approximate symmetry and get pulled toward the very outliers you want to detect—potentially hiding genuine extremes in small or heavily skewed samples." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">4</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How do IQR fences compare with z-score cutoffs?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/iqr_outlier_detection::4')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/iqr_outlier_detection::4')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">IQR fences rely on quartiles (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Q1 − 1.5 × IQR</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Q3 + 1.5 × IQR</code>), making them non-parametric and resistant to masking by extreme outliers. Z-score cutoffs (e.g., <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">|z| &gt; 3</code>) rely on the mean and standard deviation, which assume approximate symmetry and get pulled toward the very outliers you want to detect—potentially hiding genuine extremes in small or heavily skewed samples.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/iqr_outlier_detection::5" data-search="given q1 of 20 and q3 of 40, which of -15, 5, 70 and 80 fall outside the 1.5 iqr fences? compute `iqr = q3 − q1 = 40 − 20 = 20`, giving the fence margin `1.5 × 20 = 30`.
+- lower fence: `20 − 30 = −10`
+- upper fence: `40 + 30 = 70`
+
+checking each value under strict inequality (`&lt; −10` or `&gt; 70`): **`−15`** and **`80`** fall outside and are flagged; `5` is inside, and `70` sits exactly on the upper boundary so it stays unflagged." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">5</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Given Q1 of 20 and Q3 of 40, which of -15, 5, 70 and 80 fall outside the 1.5 IQR fences?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/iqr_outlier_detection::5')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/iqr_outlier_detection::5')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Compute <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">IQR = Q3 − Q1 = 40 − 20 = 20</code>, giving the fence margin <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">1.5 × 20 = 30</code>. - Lower fence: <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">20 − 30 = −10</code> - Upper fence: <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">40 + 30 = 70</code></p>
+<p class="leading-relaxed text-slate-700 dark:text-slate-300">Checking each value under strict inequality (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&lt; −10</code> or <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&gt; 70</code>): **<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">−15</code><strong class="font-semibold text-slate-900 dark:text-slate-100"> and </strong><code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">80</code>** fall outside and are flagged; <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">5</code> is inside, and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">70</code> sits exactly on the upper boundary so it stays unflagged.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/iqr_outlier_detection::6" data-search="how should a value exactly on a fence be classified? under the standard tukey strict-inequality convention (`x &lt; lower` or `x &gt; upper`), a value lying exactly on either fence stays unflagged. because floating-point rounding or quartile interpolation conventions can nudge borderline values by tiny amounts (like `1e−12`), document whether you use strict (`&lt;`, `&gt;`) or inclusive comparisons and inspect boundary points manually when stakes are high." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">6</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How should a value exactly on a fence be classified?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/iqr_outlier_detection::6')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/iqr_outlier_detection::6')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Under the standard Tukey strict-inequality convention (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">x &lt; lower</code> or <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">x &gt; upper</code>), a value lying exactly on either fence stays unflagged. Because floating-point rounding or quartile interpolation conventions can nudge borderline values by tiny amounts (like <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">1e−12</code>), document whether you use strict (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&lt;</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&gt;</code>) or inclusive comparisons and inspect boundary points manually when stakes are high.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/iqr_outlier_detection::7" data-search="when does a zero iqr make the rule unhelpful? when more than 50% of values are identical—common in zero-inflated metrics, binary flags, or sparse count columns—`q1 = q3`, so `iqr = 0`. both fences collapse onto that single constant, causing every distinct value to be flagged as an outlier. switch to domain thresholds, non-zero subsets, or higher percentiles (e.g., p99) when iqr collapses." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">7</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">When does a zero IQR make the rule unhelpful?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/iqr_outlier_detection::7')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/iqr_outlier_detection::7')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">When more than 50% of values are identical—common in zero-inflated metrics, binary flags, or sparse count columns—<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Q1 = Q3</code>, so <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">IQR = 0</code>. Both fences collapse onto that single constant, causing every distinct value to be flagged as an outlier. Switch to domain thresholds, non-zero subsets, or higher percentiles (e.g., P99) when IQR collapses.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/iqr_outlier_detection::8" data-search="how would you calculate q1 and q3 for `df[&quot;amount&quot;]` with `.quantile(0.25)` and `.quantile(0.75)`? call `.quantile()` on the numeric series; pandas skips `nan` values automatically and uses linear interpolation by default. if the series is empty or all missing, both return `nan`, so verify non-null count before computing fences.
+
+```python
+s = df[&quot;amount&quot;]
+q1 = s.quantile(0.25)
+q3 = s.quantile(0.75)
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">8</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you calculate Q1 and Q3 for <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">df[&quot;amount&quot;]</code> with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">.quantile(0.25)</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">.quantile(0.75)</code>?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/iqr_outlier_detection::8')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/iqr_outlier_detection::8')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Call <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">.quantile()</code> on the numeric Series; Pandas skips <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">NaN</code> values automatically and uses linear interpolation by default. If the Series is empty or all missing, both return <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">NaN</code>, so verify non-null count before computing fences.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>s = df[&quot;amount&quot;]
+q1 = s.quantile(0.25)
+q3 = s.quantile(0.75)</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/iqr_outlier_detection::9" data-search="how would you use the iqr to calculate the lower and upper fences in pandas? subtract `q1` from `q3` to obtain the iqr, then extend `1.5 × iqr` below `q1` and above `q3` (or `3.0 × iqr` for “extreme” outer fences). guard against `iqr == 0` when repeated values dominate the column.
+
+```python
+s = df[&quot;amount&quot;]
+q1, q3 = s.quantile(0.25), s.quantile(0.75)
+iqr = q3 - q1
+lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">9</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you use the IQR to calculate the lower and upper fences in Pandas?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/iqr_outlier_detection::9')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/iqr_outlier_detection::9')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Subtract <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">q1</code> from <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">q3</code> to obtain the IQR, then extend <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">1.5 × iqr</code> below <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">q1</code> and above <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">q3</code> (or <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">3.0 × iqr</code> for “extreme” outer fences). Guard against <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">iqr == 0</code> when repeated values dominate the column.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>s = df[&quot;amount&quot;]
+q1, q3 = s.quantile(0.25), s.quantile(0.75)
+iqr = q3 - q1
+lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/iqr_outlier_detection::10" data-search="how would you create a boolean filter that returns rows below the lower fence or above the upper fence? combine strict comparisons with the bitwise or operator `|`, wrapping each condition in parentheses because `|` binds tighter than `&lt;` and `&gt;`. in pandas, comparisons against `nan` evaluate to `false`, so missing rows stay unflagged rather than raising errors.
+
+```python
+is_outlier = (s &lt; lower) | (s &gt; upper)
+outlier_rows = df.loc[is_outlier]
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">10</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you create a boolean filter that returns rows below the lower fence or above the upper fence?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/iqr_outlier_detection::10')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/iqr_outlier_detection::10')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Combine strict comparisons with the bitwise OR operator <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">|</code>, wrapping each condition in parentheses because <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">|</code> binds tighter than <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&lt;</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&gt;</code>. In Pandas, comparisons against <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">NaN</code> evaluate to <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">False</code>, so missing rows stay unflagged rather than raising errors.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>is_outlier = (s &lt; lower) | (s &gt; upper)
+outlier_rows = df.loc[is_outlier]</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/iqr_outlier_detection::11" data-search="how would you count and report the percentage of flagged nonmissing rows? sum the boolean mask to count flagged records, and divide by `s.count()` (non-null count) rather than `len(s)` so missing values do not dilute the outlier rate. guard against division by zero if every value is missing.
+
+```python
+n_valid = s.count()
+n_flagged = int(is_outlier.sum())
+pct_flagged = (100 * n_flagged / n_valid) if n_valid &gt; 0 else 0.0
+print(f&quot;{n_flagged} / {n_valid} ({pct_flagged:.2f}%)&quot;)
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">11</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you count and report the percentage of flagged nonmissing rows?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/iqr_outlier_detection::11')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/iqr_outlier_detection::11')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Sum the boolean mask to count flagged records, and divide by <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">s.count()</code> (non-null count) rather than <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">len(s)</code> so missing values do not dilute the outlier rate. Guard against division by zero if every value is missing.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>n_valid = s.count()
+n_flagged = int(is_outlier.sum())
+pct_flagged = (100 * n_flagged / n_valid) if n_valid &gt; 0 else 0.0
+print(f&quot;{n_flagged} / {n_valid} ({pct_flagged:.2f}%)&quot;)</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/iqr_outlier_detection::12" data-search="how could a boxplot help confirm which observations need investigation? a boxplot visually places whiskers at the most extreme non-outlier observations within the 1.5×iqr fences and plots points beyond them individually, immediately showing whether outliers are isolated glitches or part of a heavy, continuous tail. always treat flagged dots as investigation candidates—not automatic errors—and verify the underlying source records, units, and timestamps before altering data." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">12</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How could a boxplot help confirm which observations need investigation?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/iqr_outlier_detection::12')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/iqr_outlier_detection::12')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">A boxplot visually places whiskers at the most extreme non-outlier observations within the 1.5×IQR fences and plots points beyond them individually, immediately showing whether outliers are isolated glitches or part of a heavy, continuous tail. Always treat flagged dots as investigation candidates—not automatic errors—and verify the underlying source records, units, and timestamps before altering data.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/iqr_outlier_detection::13" data-search="how would you flag outliers separately for each sales region in pandas? compute `q1` and `q3` per group using `transform` so every row inherits its own region&#x27;s bounds without merging manually, then apply the strict fence comparison locally. grouping prevents high-volume regions from masking small-region anomalies (or vice versa), though you should check small regions where sample size makes quartiles noisy.
+
+```python
+grp = df.groupby(&quot;region&quot;)[&quot;amount&quot;]
+q1 = grp.transform(lambda x: x.quantile(0.25))
+q3 = grp.transform(lambda x: x.quantile(0.75))
+iqr = q3 - q1
+df[&quot;is_outlier&quot;] = (df[&quot;amount&quot;] &lt; q1 - 1.5 * iqr) | (df[&quot;amount&quot;] &gt; q3 + 1.5 * iqr)
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">13</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you flag outliers separately for each sales region in Pandas?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/iqr_outlier_detection::13')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/iqr_outlier_detection::13')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Compute <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">q1</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">q3</code> per group using <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">transform</code> so every row inherits its own region&#x27;s bounds without merging manually, then apply the strict fence comparison locally. Grouping prevents high-volume regions from masking small-region anomalies (or vice versa), though you should check small regions where sample size makes quartiles noisy.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>grp = df.groupby(&quot;region&quot;)[&quot;amount&quot;]
+q1 = grp.transform(lambda x: x.quantile(0.25))
+q3 = grp.transform(lambda x: x.quantile(0.75))
+iqr = q3 - q1
+df[&quot;is_outlier&quot;] = (df[&quot;amount&quot;] &lt; q1 - 1.5 * iqr) | (df[&quot;amount&quot;] &gt; q3 + 1.5 * iqr)</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/iqr_outlier_detection::14" data-search="what would you do with missing values before calculating fences? exclude missing values from quartile computation (which `.quantile()` does by default) and report the missing count and percentage separately alongside the outlier summary. never fill missing values with `0` or the median before computing fences—zeros artificially deflate q1 and widen tails, while median-filling shrinks iqr and causes legitimate observations to be wrongly flagged." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">14</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What would you do with missing values before calculating fences?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/iqr_outlier_detection::14')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/iqr_outlier_detection::14')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Exclude missing values from quartile computation (which <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">.quantile()</code> does by default) and report the missing count and percentage separately alongside the outlier summary. Never fill missing values with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">0</code> or the median before computing fences—zeros artificially deflate Q1 and widen tails, while median-filling shrinks IQR and causes legitimate observations to be wrongly flagged.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/iqr_outlier_detection::15" data-search="how do you evaluate the effect of clipping legitimate extreme transactions? run a side-by-side sensitivity comparison of key metrics—totals, means, variances, segment rankings, and model errors—with and without clipping (winsorization). legitimate extremes (like enterprise orders or whale customers) often drive real revenue, so clipping them for modeling can silently destroy business totals. always preserve the raw unclipped column for auditability and document exact cap thresholds." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">15</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How do you evaluate the effect of clipping legitimate extreme transactions?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/iqr_outlier_detection::15')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/iqr_outlier_detection::15')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Run a side-by-side sensitivity comparison of key metrics—totals, means, variances, segment rankings, and model errors—with and without clipping (winsorization). Legitimate extremes (like enterprise orders or whale customers) often drive real revenue, so clipping them for modeling can silently destroy business totals. Always preserve the raw unclipped column for auditability and document exact cap thresholds.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/iqr_outlier_detection::16" data-search="how would you explain an unusual sqlpilot result without calling it an error? frame it neutrally as statistically unusual relative to the observed distribution—not as confirmed bad data. explain that the figure cleared an anomaly threshold, then walk through verification checks: confirm units and currency, check table grain and join cardinality for duplication, inspect the reporting window, and trace representative source rows before deciding whether it reflects a bug or a genuine event." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">16</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you explain an unusual SQLPilot result without calling it an error?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/iqr_outlier_detection::16')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/iqr_outlier_detection::16')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Frame it neutrally as statistically unusual relative to the observed distribution—not as confirmed bad data. Explain that the figure cleared an anomaly threshold, then walk through verification checks: confirm units and currency, check table grain and join cardinality for duplication, inspect the reporting window, and trace representative source rows before deciding whether it reflects a bug or a genuine event.</p>
+        </div>
+      </article>
+    </section>
+
+    <nav class="topic-nav mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <a href="../../02_data_analysis/exploratory_data_analysis/index.html" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors">← Exploratory Data Analysis</a>
+      <a href="../../02_data_analysis/linear_algebra/index.html" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors text-right">Linear Algebra →</a>
+    </nav>
+  </main>
+
+  <button type="button" id="minExitBtn" onclick="toggleMinimal()" title="Exit Minimal View (M)" class="fixed bottom-4 right-4 z-50 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900/80 dark:bg-slate-100/85 text-white dark:text-slate-900 shadow-lg opacity-40 hover:opacity-100 transition-opacity backdrop-blur">
+    Exit Minimal (M)
+  </button>
+
+  <script>
+    const TOPIC_ID = "02_data_analysis/iqr_outlier_detection";
+    const TOTAL = 16;
+    const loadSet = (k) => new Set(JSON.parse(localStorage.getItem(k) || '[]'));
+    const saveSet = (k, s) => localStorage.setItem(k, JSON.stringify([...s]));
+    let learned = loadSet('iq_learned');
+    let bookmarks = loadSet('iq_bookmarks');
+
+    function syncUI() {
+      let done = 0;
+      document.querySelectorAll('.qa-card').forEach(card => {
+        const id = card.dataset.qid;
+        const isL = learned.has(id);
+        const isB = bookmarks.has(id);
+        if (isL) done++;
+        const ln = card.querySelector('.ln-btn');
+        const bm = card.querySelector('.bm-btn');
+        ln.className = 'ln-btn p-1.5 rounded-lg transition-colors ' + (isL ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950 font-bold' : 'text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800');
+        bm.textContent = isB ? '★' : '☆';
+        bm.className = 'bm-btn p-1.5 rounded-lg transition-colors ' + (isB ? 'text-amber-500 bg-amber-50 dark:bg-amber-950' : 'text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800');
+        card.classList.toggle('ring-1', isL);
+        card.classList.toggle('ring-emerald-400/50', isL);
+      });
+      document.getElementById('learnedStat').textContent = done + ' / ' + TOTAL + ' learned';
+      document.getElementById('progBar').style.width = (TOTAL ? Math.round(done / TOTAL * 100) : 0) + '%';
+    }
+    function toggleLearned(btn, id) {
+      if (learned.has(id)) learned.delete(id); else learned.add(id);
+      saveSet('iq_learned', learned); syncUI();
+    }
+    function toggleBookmark(btn, id) {
+      if (bookmarks.has(id)) bookmarks.delete(id); else bookmarks.add(id);
+      saveSet('iq_bookmarks', bookmarks); syncUI();
+    }
+    function toggleAns(el) {
+      const card = el.closest('.qa-card');
+      const body = card.querySelector('.ans-body');
+      const chev = card.querySelector('.chev-btn');
+      const hidden = body.classList.toggle('hidden');
+      chev.style.transform = hidden ? 'rotate(-90deg)' : '';
+    }
+    function setAll(open) {
+      document.querySelectorAll('.qa-card').forEach(card => {
+        card.querySelector('.ans-body').classList.toggle('hidden', !open);
+        card.querySelector('.chev-btn').style.transform = open ? '' : 'rotate(-90deg)';
+      });
+    }
+    function filterCards() {
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      document.querySelectorAll('.qa-card').forEach(card => {
+        card.classList.toggle('hidden', q && !card.dataset.search.includes(q));
+      });
+    }
+    function copyCode(btn) {
+      const text = btn.closest('div').nextElementSibling.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = old, 1200);
+      });
+    }
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('iq_theme', dark ? 'dark' : 'light');
+      document.getElementById('themeBtn').textContent = dark ? '☀️' : '🌙';
+    }
+    function toggleMinimal() {
+      const on = document.body.classList.toggle('minimal-mode');
+      localStorage.setItem('iq_minimal', on ? '1' : '0');
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        if (document.body.classList.contains('minimal-mode')) toggleMinimal();
+        document.getElementById('searchBox').focus();
+      } else if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        toggleMinimal();
+      }
+    });
+    if (localStorage.getItem('iq_minimal') === '1') document.body.classList.add('minimal-mode');
+    document.getElementById('themeBtn').textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+    syncUI();
+  </script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plotly Express — Interview Q&amp;A</title>
+  
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          brand: { 50:'#eef2ff', 100:'#e0e7ff', 500:'#6366f1', 600:'#4f46e5', 700:'#4338ca' }
+        }
+      }
+    }
+  };
+  (function(){
+    const t = localStorage.getItem('iq_theme');
+    if (t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  })();
+</script>
+
+  
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+  .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* Clean fallback styling if opened offline without Tailwind CDN */
+  .fallback-container { max-width: 64rem; margin: 0 auto; padding: 1rem; }
+  pre { background: #020617; color: #f1f5f9; padding: 0.875rem; border-radius: 0.5rem; overflow-x: auto; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.4); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.65); }
+  /* Minimal View (shortcut: m) — show only Q & A cards */
+  body.minimal-mode header,
+  body.minimal-mode aside,
+  body.minimal-mode #backdrop,
+  body.minimal-mode #topicIntro,
+  body.minimal-mode #viewHeader,
+  body.minimal-mode #pager,
+  body.minimal-mode nav.topic-nav,
+  body.minimal-mode .qa-meta,
+  body.minimal-mode .qa-actions,
+  body.minimal-mode .ans-label { display: none !important; }
+  body.minimal-mode main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem !important; }
+  body.minimal-mode .qa-card { box-shadow: none !important; }
+  body.minimal-mode #minExitBtn { display: inline-flex !important; }
+  #minExitBtn { display: none; }
+</style>
+
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 min-h-screen transition-colors">
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-sm min-w-0">
+        <a href="../../all_interview_questions.html#02_data_analysis/plotly_express" class="shrink-0 font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">← All Questions</a>
+        <span class="text-slate-300 dark:text-slate-600">/</span>
+        <span class="truncate text-slate-500 dark:text-slate-400">02 · Data Analysis &amp; Math</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./interview_questions.md" class="hidden sm:inline-block px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Q.md</a>
+        <a href="./answers.md" class="hidden sm:inline-block px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">A.md</a>
+        <button type="button" onclick="setAll(true)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900">Show All</button>
+        <button type="button" onclick="setAll(false)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Practice Mode</button>
+        <button type="button" onclick="toggleMinimal()" title="Toggle minimal Q&A view (M)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Minimal (M)</button>
+        <button type="button" onclick="toggleTheme()" id="themeBtn" title="Toggle theme" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <section id="topicIntro" class="mb-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-semibold mb-3 border border-indigo-100 dark:border-indigo-900">
+        02 · Data Analysis &amp; Math · plotly_express
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">Plotly Express</h1>
+      <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
+        <span><strong class="text-slate-900 dark:text-white">12</strong> questions</span>
+        <span>·</span>
+        <span><strong class="text-slate-900 dark:text-white">6</strong> with code</span>
+        
+        
+        <span>·</span>
+        <span id="learnedStat" class="text-emerald-600 dark:text-emerald-400 font-medium">0 / 12 learned</span>
+      </div>
+      <div class="mt-3 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        <div id="progBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width:0%"></div>
+      </div>
+      <div class="mt-5">
+        <input id="searchBox" type="search" oninput="filterCards()" placeholder="Filter questions or answers in Plotly Express... (press /)" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+      </div>
+    </section>
+
+    <section id="cardsWrap" class="space-y-4">
+      
+      <article data-qid="02_data_analysis/plotly_express::1" data-search="when would an interactive bar chart be more informative than a static one? use an interactive bar chart when readers need to explore exact values on hover, zoom into dense categories, or toggle individual series via legend clicks—for example, comparing revenue across 25 products and 6 regions in an html dashboard. static charts remain better for fixed print reports, pdfs, or slides where every takeaway should be legible immediately without interaction." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">1</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">When would an interactive bar chart be more informative than a static one?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/plotly_express::1')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/plotly_express::1')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Use an interactive bar chart when readers need to explore exact values on hover, zoom into dense categories, or toggle individual series via legend clicks—for example, comparing revenue across 25 products and 6 regions in an HTML dashboard. Static charts remain better for fixed print reports, PDFs, or slides where every takeaway should be legible immediately without interaction.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/plotly_express::2" data-search="how would you import plotly express as `px` and create a `px.bar` chart from a region and revenue dataframe? import `plotly.express` with the standard `px` alias, then pass the dataframe plus column names for `x` and `y`. if the dataframe contains repeated rows per region, aggregate first so plotly renders one clean bar per region rather than stacked segments.
+
+```python
+import plotly.express as px
+
+fig = px.bar(df, x=&quot;region&quot;, y=&quot;revenue&quot;, title=&quot;revenue by region&quot;)
+fig.show()
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">2</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you import Plotly Express as <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">px</code> and create a <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">px.bar</code> chart from a region and revenue DataFrame?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/plotly_express::2')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/plotly_express::2')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Import <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plotly.express</code> with the standard <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">px</code> alias, then pass the DataFrame plus column names for <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">x</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">y</code>. If the DataFrame contains repeated rows per region, aggregate first so Plotly renders one clean bar per region rather than stacked segments.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>import plotly.express as px
+
+fig = px.bar(df, x=&quot;region&quot;, y=&quot;revenue&quot;, title=&quot;Revenue by Region&quot;)
+fig.show()</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/plotly_express::3" data-search="what do the `x`, `y` and `color` arguments represent in a sales chart? in a vertical sales bar chart, `x` maps categories (such as month, product, or region) along the horizontal axis, `y` sets bar height (the numeric metric such as revenue or units), and `color` splits each category by a second variable—producing stacked or grouped colored segments with an automatic legend. passing a numeric column to `color` instead renders a continuous color scale." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">3</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What do the <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">x</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">y</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">color</code> arguments represent in a sales chart?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/plotly_express::3')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/plotly_express::3')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">In a vertical sales bar chart, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">x</code> maps categories (such as month, product, or region) along the horizontal axis, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">y</code> sets bar height (the numeric metric such as revenue or units), and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">color</code> splits each category by a second variable—producing stacked or grouped colored segments with an automatic legend. Passing a numeric column to <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">color</code> instead renders a continuous color scale.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/plotly_express::4" data-search="how would you aggregate repeated region rows before plotting one bar per region? group by `region` with `as_index=false` so `region` stays a regular column that plotly express can reference directly by name, then sum `revenue`. aggregating explicitly avoids silent overplotting or stacked sub-bars from transaction-level rows.
+
+```python
+totals = df.groupby(&quot;region&quot;, as_index=false)[&quot;revenue&quot;].sum()
+fig = px.bar(totals, x=&quot;region&quot;, y=&quot;revenue&quot;)
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">4</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you aggregate repeated region rows before plotting one bar per region?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/plotly_express::4')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/plotly_express::4')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Group by <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">region</code> with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">as_index=False</code> so <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">region</code> stays a regular column that Plotly Express can reference directly by name, then sum <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">revenue</code>. Aggregating explicitly avoids silent overplotting or stacked sub-bars from transaction-level rows.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>totals = df.groupby(&quot;region&quot;, as_index=False)[&quot;revenue&quot;].sum()
+fig = px.bar(totals, x=&quot;region&quot;, y=&quot;revenue&quot;)</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/plotly_express::5" data-search="how would you display revenue by product and distinguish regions by color? aggregate to one row per `(product, region)` pair, then pass `color=&quot;region&quot;` and set `barmode=&quot;group&quot;` for side-by-side bars (plotly defaults to `&quot;relative&quot;` stacking). explicitly setting `barmode=&quot;group&quot;` makes direct cross-region comparisons easier on a shared baseline.
+
+```python
+by_prod_reg = df.groupby([&quot;product&quot;, &quot;region&quot;], as_index=false)[&quot;revenue&quot;].sum()
+fig = px.bar(
+    by_prod_reg,
+    x=&quot;product&quot;,
+    y=&quot;revenue&quot;,
+    color=&quot;region&quot;,
+    barmode=&quot;group&quot;,
+)
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">5</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you display revenue by product and distinguish regions by color?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/plotly_express::5')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/plotly_express::5')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Aggregate to one row per <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">(product, region)</code> pair, then pass <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">color=&quot;region&quot;</code> and set <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">barmode=&quot;group&quot;</code> for side-by-side bars (Plotly defaults to <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&quot;relative&quot;</code> stacking). Explicitly setting <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">barmode=&quot;group&quot;</code> makes direct cross-region comparisons easier on a shared baseline.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>by_prod_reg = df.groupby([&quot;product&quot;, &quot;region&quot;], as_index=False)[&quot;revenue&quot;].sum()
+fig = px.bar(
+    by_prod_reg,
+    x=&quot;product&quot;,
+    y=&quot;revenue&quot;,
+    color=&quot;region&quot;,
+    barmode=&quot;group&quot;,
+)</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/plotly_express::6" data-search="when is a grouped bar chart easier to interpret than a stacked one? a grouped bar chart is easier whenever you want to compare individual subgroups across categories because every bar starts from the same zero baseline. in a stacked bar chart, only the bottom series shares that baseline; middle and top segments float, making accurate height comparisons hard. choose stacked bars mainly when part-to-whole totals matter more than comparing individual series values." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">6</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">When is a grouped bar chart easier to interpret than a stacked one?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/plotly_express::6')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/plotly_express::6')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">A grouped bar chart is easier whenever you want to compare individual subgroups across categories because every bar starts from the same zero baseline. In a stacked bar chart, only the bottom series shares that baseline; middle and top segments float, making accurate height comparisons hard. Choose stacked bars mainly when part-to-whole totals matter more than comparing individual series values.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/plotly_express::7" data-search="how would you sort product totals before drawing the chart? sort the aggregated dataframe descending by `revenue` and lock that exact order via `category_orders` (or `xaxis={&quot;categoryorder&quot;: &quot;total descending&quot;}`). without explicit ordering, plotly can reorder categories unexpectedly when multiple traces or missing combinations exist.
+
+```python
+totals = (
+    df.groupby(&quot;product&quot;, as_index=false)[&quot;revenue&quot;]
+    .sum()
+    .sort_values(&quot;revenue&quot;, ascending=false)
+)
+fig = px.bar(
+    totals,
+    x=&quot;product&quot;,
+    y=&quot;revenue&quot;,
+    category_orders={&quot;product&quot;: totals[&quot;product&quot;].tolist()},
+)
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">7</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you sort product totals before drawing the chart?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/plotly_express::7')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/plotly_express::7')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Sort the aggregated DataFrame descending by <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">revenue</code> and lock that exact order via <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">category_orders</code> (or <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">xaxis={&quot;categoryorder&quot;: &quot;total descending&quot;}</code>). Without explicit ordering, Plotly can reorder categories unexpectedly when multiple traces or missing combinations exist.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>totals = (
+    df.groupby(&quot;product&quot;, as_index=False)[&quot;revenue&quot;]
+    .sum()
+    .sort_values(&quot;revenue&quot;, ascending=False)
+)
+fig = px.bar(
+    totals,
+    x=&quot;product&quot;,
+    y=&quot;revenue&quot;,
+    category_orders={&quot;product&quot;: totals[&quot;product&quot;].tolist()},
+)</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/plotly_express::8" data-search="what extra information would you include in hover text for a monthly sales chart? add business context that explains why a total moved—such as order count, units sold, average order value, or month-over-month change—using `hover_data` while formatting numbers cleanly. keep tooltips concise so readers spot anomalies (like flat revenue driven by fewer orders at higher prices) immediately.
+
+```python
+fig = px.bar(
+    monthly,
+    x=&quot;month&quot;,
+    y=&quot;revenue&quot;,
+    hover_data={&quot;orders&quot;: true, &quot;units&quot;: true, &quot;revenue&quot;: &quot;:,.0f&quot;},
+)
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">8</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What extra information would you include in hover text for a monthly sales chart?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/plotly_express::8')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/plotly_express::8')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Add business context that explains why a total moved—such as order count, units sold, average order value, or month-over-month change—using <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">hover_data</code> while formatting numbers cleanly. Keep tooltips concise so readers spot anomalies (like flat revenue driven by fewer orders at higher prices) immediately.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>fig = px.bar(
+    monthly,
+    x=&quot;month&quot;,
+    y=&quot;revenue&quot;,
+    hover_data={&quot;orders&quot;: True, &quot;units&quot;: True, &quot;revenue&quot;: &quot;:,.0f&quot;},
+)</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/plotly_express::9" data-search="how would you use `fig.update_layout` to improve the chart title and axis labels? call `fig.update_layout()` to replace raw column names with reader-friendly titles including units and currency, and optionally clean up legend or number formatting. clear axis titles prevent stakeholders from guessing whether revenue is in usd, inr, or thousands.
+
+```python
+fig.update_layout(
+    title=&quot;monthly sales revenue&quot;,
+    xaxis_title=&quot;month&quot;,
+    yaxis_title=&quot;revenue (inr)&quot;,
+    yaxis_tickformat=&quot;,&quot;,
+    legend_title_text=&quot;region&quot;,
+)
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">9</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you use <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">fig.update_layout</code> to improve the chart title and axis labels?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/plotly_express::9')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/plotly_express::9')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Call <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">fig.update_layout()</code> to replace raw column names with reader-friendly titles including units and currency, and optionally clean up legend or number formatting. Clear axis titles prevent stakeholders from guessing whether revenue is in USD, INR, or thousands.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>fig.update_layout(
+    title=&quot;Monthly Sales Revenue&quot;,
+    xaxis_title=&quot;Month&quot;,
+    yaxis_title=&quot;Revenue (INR)&quot;,
+    yaxis_tickformat=&quot;,&quot;,
+    legend_title_text=&quot;Region&quot;,
+)</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/plotly_express::10" data-search="what is the role of `fig.show()` in a notebook? `fig.show()` serializes the plotly figure object to json/html and renders it interactively inside the notebook cell using the active renderer (e.g., `&quot;notebook&quot;`, `&quot;plotly_mimetype&quot;`, or `&quot;browser&quot;`). creating `fig = px.bar(...)` alone builds the object in memory without guaranteeing display if it is not the cell&#x27;s last expression. you can pass `renderer=&quot;browser&quot;` or `fig.write_html(&quot;chart.html&quot;)` when a notebook environment strips embedded js." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">10</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What is the role of <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">fig.show()</code> in a notebook?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/plotly_express::10')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/plotly_express::10')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300"><code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">fig.show()</code> serializes the Plotly figure object to JSON/HTML and renders it interactively inside the notebook cell using the active renderer (e.g., <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&quot;notebook&quot;</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&quot;plotly_mimetype&quot;</code>, or <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&quot;browser&quot;</code>). Creating <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">fig = px.bar(...)</code> alone builds the object in memory without guaranteeing display if it is not the cell&#x27;s last expression. You can pass <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">renderer=&quot;browser&quot;</code> or <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">fig.write_html(&quot;chart.html&quot;)</code> when a notebook environment strips embedded JS.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/plotly_express::11" data-search="why might a plotly bar chart seem to show more sales than the source table? two common causes inflate visual totals: plotting unaggregated transaction rows (which stacks dozens of faint individual rectangles per bar with hover artifacts), or upstream many-to-many merges duplicating sales rows before plotting. double-check the dataframe&#x27;s grain, compare `df[&quot;revenue&quot;].sum()` against the expected source total, and verify no duplicate category labels or stacked traces double-count rows." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">11</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Why might a Plotly bar chart seem to show more sales than the source table?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/plotly_express::11')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/plotly_express::11')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Two common causes inflate visual totals: plotting unaggregated transaction rows (which stacks dozens of faint individual rectangles per bar with hover artifacts), or upstream many-to-many merges duplicating sales rows before plotting. Double-check the DataFrame&#x27;s grain, compare <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">df[&quot;revenue&quot;].sum()</code> against the expected source total, and verify no duplicate category labels or stacked traces double-count rows.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/plotly_express::12" data-search="how would you check whether a pandas bar chart and a plotly express chart summarize the same records? build both plots from the exact same aggregated dataframe rather than passing raw data to plotly and grouped data to pandas. then verify reconciliation programmatically: check identical row/category counts, matching sorted category labels, equal grand totals (`np.isclose`), and consistent missing-value or filter handling (since pandas `.groupby()` drops `nan` keys by default unless `dropna=false`)." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">12</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you check whether a Pandas bar chart and a Plotly Express chart summarize the same records?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/plotly_express::12')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/plotly_express::12')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Build both plots from the exact same aggregated DataFrame rather than passing raw data to Plotly and grouped data to Pandas. Then verify reconciliation programmatically: check identical row/category counts, matching sorted category labels, equal grand totals (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">np.isclose</code>), and consistent missing-value or filter handling (since Pandas <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">.groupby()</code> drops <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">NaN</code> keys by default unless <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">dropna=False</code>).</p>
+        </div>
+      </article>
+    </section>
+
+    <nav class="topic-nav mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <a href="../../02_data_analysis/pandas/index.html" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors">← Pandas</a>
+      <a href="../../02_data_analysis/probability/index.html" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors text-right">Probability →</a>
+    </nav>
+  </main>
+
+  <button type="button" id="minExitBtn" onclick="toggleMinimal()" title="Exit Minimal View (M)" class="fixed bottom-4 right-4 z-50 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900/80 dark:bg-slate-100/85 text-white dark:text-slate-900 shadow-lg opacity-40 hover:opacity-100 transition-opacity backdrop-blur">
+    Exit Minimal (M)
+  </button>
+
+  <script>
+    const TOPIC_ID = "02_data_analysis/plotly_express";
+    const TOTAL = 12;
+    const loadSet = (k) => new Set(JSON.parse(localStorage.getItem(k) || '[]'));
+    const saveSet = (k, s) => localStorage.setItem(k, JSON.stringify([...s]));
+    let learned = loadSet('iq_learned');
+    let bookmarks = loadSet('iq_bookmarks');
+
+    function syncUI() {
+      let done = 0;
+      document.querySelectorAll('.qa-card').forEach(card => {
+        const id = card.dataset.qid;
+        const isL = learned.has(id);
+        const isB = bookmarks.has(id);
+        if (isL) done++;
+        const ln = card.querySelector('.ln-btn');
+        const bm = card.querySelector('.bm-btn');
+        ln.className = 'ln-btn p-1.5 rounded-lg transition-colors ' + (isL ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950 font-bold' : 'text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800');
+        bm.textContent = isB ? '★' : '☆';
+        bm.className = 'bm-btn p-1.5 rounded-lg transition-colors ' + (isB ? 'text-amber-500 bg-amber-50 dark:bg-amber-950' : 'text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800');
+        card.classList.toggle('ring-1', isL);
+        card.classList.toggle('ring-emerald-400/50', isL);
+      });
+      document.getElementById('learnedStat').textContent = done + ' / ' + TOTAL + ' learned';
+      document.getElementById('progBar').style.width = (TOTAL ? Math.round(done / TOTAL * 100) : 0) + '%';
+    }
+    function toggleLearned(btn, id) {
+      if (learned.has(id)) learned.delete(id); else learned.add(id);
+      saveSet('iq_learned', learned); syncUI();
+    }
+    function toggleBookmark(btn, id) {
+      if (bookmarks.has(id)) bookmarks.delete(id); else bookmarks.add(id);
+      saveSet('iq_bookmarks', bookmarks); syncUI();
+    }
+    function toggleAns(el) {
+      const card = el.closest('.qa-card');
+      const body = card.querySelector('.ans-body');
+      const chev = card.querySelector('.chev-btn');
+      const hidden = body.classList.toggle('hidden');
+      chev.style.transform = hidden ? 'rotate(-90deg)' : '';
+    }
+    function setAll(open) {
+      document.querySelectorAll('.qa-card').forEach(card => {
+        card.querySelector('.ans-body').classList.toggle('hidden', !open);
+        card.querySelector('.chev-btn').style.transform = open ? '' : 'rotate(-90deg)';
+      });
+    }
+    function filterCards() {
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      document.querySelectorAll('.qa-card').forEach(card => {
+        card.classList.toggle('hidden', q && !card.dataset.search.includes(q));
+      });
+    }
+    function copyCode(btn) {
+      const text = btn.closest('div').nextElementSibling.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = old, 1200);
+      });
+    }
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('iq_theme', dark ? 'dark' : 'light');
+      document.getElementById('themeBtn').textContent = dark ? '☀️' : '🌙';
+    }
+    function toggleMinimal() {
+      const on = document.body.classList.toggle('minimal-mode');
+      localStorage.setItem('iq_minimal', on ? '1' : '0');
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        if (document.body.classList.contains('minimal-mode')) toggleMinimal();
+        document.getElementById('searchBox').focus();
+      } else if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        toggleMinimal();
+      }
+    });
+    if (localStorage.getItem('iq_minimal') === '1') document.body.classList.add('minimal-mode');
+    document.getElementById('themeBtn').textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+    syncUI();
+  </script>
+</body>
+</html>

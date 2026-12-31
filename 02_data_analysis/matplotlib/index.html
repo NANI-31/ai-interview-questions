@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matplotlib — Interview Q&amp;A</title>
+  
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          brand: { 50:'#eef2ff', 100:'#e0e7ff', 500:'#6366f1', 600:'#4f46e5', 700:'#4338ca' }
+        }
+      }
+    }
+  };
+  (function(){
+    const t = localStorage.getItem('iq_theme');
+    if (t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  })();
+</script>
+
+  
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+  .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* Clean fallback styling if opened offline without Tailwind CDN */
+  .fallback-container { max-width: 64rem; margin: 0 auto; padding: 1rem; }
+  pre { background: #020617; color: #f1f5f9; padding: 0.875rem; border-radius: 0.5rem; overflow-x: auto; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.4); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.65); }
+  /* Minimal View (shortcut: m) — show only Q & A cards */
+  body.minimal-mode header,
+  body.minimal-mode aside,
+  body.minimal-mode #backdrop,
+  body.minimal-mode #topicIntro,
+  body.minimal-mode #viewHeader,
+  body.minimal-mode #pager,
+  body.minimal-mode nav.topic-nav,
+  body.minimal-mode .qa-meta,
+  body.minimal-mode .qa-actions,
+  body.minimal-mode .ans-label { display: none !important; }
+  body.minimal-mode main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem !important; }
+  body.minimal-mode .qa-card { box-shadow: none !important; }
+  body.minimal-mode #minExitBtn { display: inline-flex !important; }
+  #minExitBtn { display: none; }
+</style>
+
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 min-h-screen transition-colors">
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-sm min-w-0">
+        <a href="../../all_interview_questions.html#02_data_analysis/matplotlib" class="shrink-0 font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">← All Questions</a>
+        <span class="text-slate-300 dark:text-slate-600">/</span>
+        <span class="truncate text-slate-500 dark:text-slate-400">02 · Data Analysis &amp; Math</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./interview_questions.md" class="hidden sm:inline-block px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Q.md</a>
+        <a href="./answers.md" class="hidden sm:inline-block px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">A.md</a>
+        <button type="button" onclick="setAll(true)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900">Show All</button>
+        <button type="button" onclick="setAll(false)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Practice Mode</button>
+        <button type="button" onclick="toggleMinimal()" title="Toggle minimal Q&A view (M)" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Minimal (M)</button>
+        <button type="button" onclick="toggleTheme()" id="themeBtn" title="Toggle theme" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <section id="topicIntro" class="mb-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-semibold mb-3 border border-indigo-100 dark:border-indigo-900">
+        02 · Data Analysis &amp; Math · matplotlib
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">Matplotlib</h1>
+      <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
+        <span><strong class="text-slate-900 dark:text-white">26</strong> questions</span>
+        <span>·</span>
+        <span><strong class="text-slate-900 dark:text-white">12</strong> with code</span>
+        
+        
+        <span>·</span>
+        <span id="learnedStat" class="text-emerald-600 dark:text-emerald-400 font-medium">0 / 26 learned</span>
+      </div>
+      <div class="mt-3 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        <div id="progBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width:0%"></div>
+      </div>
+      <div class="mt-5">
+        <input id="searchBox" type="search" oninput="filterCards()" placeholder="Filter questions or answers in Matplotlib... (press /)" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+      </div>
+    </section>
+
+    <section id="cardsWrap" class="space-y-4">
+      
+      <article data-qid="02_data_analysis/matplotlib::1" data-search="how do a figure, axes and axis relate? a `figure` is the entire canvas/window that holds one or more plots; each `axes` is an individual plotting area (containing the data, title, legend, and labels); and each `axis` (`xaxis`, `yaxis`) controls one coordinate scale, tick locations, and tick formatters. prefer the object-oriented api (`fig, ax = plt.subplots()`) over `plt.*` state globals for multi-panel or production code." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">1</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How do a Figure, Axes and Axis relate?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::1')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::1')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">A <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Figure</code> is the entire canvas/window that holds one or more plots; each <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Axes</code> is an individual plotting area (containing the data, title, legend, and labels); and each <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Axis</code> (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">xaxis</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">yaxis</code>) controls one coordinate scale, tick locations, and tick formatters. Prefer the object-oriented API (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">fig, ax = plt.subplots()</code>) over <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.*</code> state globals for multi-panel or production code.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::2" data-search="how do bar charts and histograms differ? bar charts display values for **discrete categories** with separated bars (where order may be categorical or sorted by value), whereas histograms summarize the **distribution of a continuous numeric variable** grouped into contiguous numeric bins whose bar heights represent frequencies or densities. adding gaps or reordering bins in a histogram misrepresents the underlying continuous scale." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">2</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How do bar charts and histograms differ?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::2')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::2')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Bar charts display values for <strong class="font-semibold text-slate-900 dark:text-slate-100">discrete categories</strong> with separated bars (where order may be categorical or sorted by value), whereas histograms summarize the <strong class="font-semibold text-slate-900 dark:text-slate-100">distribution of a continuous numeric variable</strong> grouped into contiguous numeric bins whose bar heights represent frequencies or densities. Adding gaps or reordering bins in a histogram misrepresents the underlying continuous scale.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::3" data-search="what distinguishes scatter plots from line charts? scatter plots display individual `(x, y)` observations as unlinked markers to examine correlation, clusters, or outliers without assuming sequence. line charts connect consecutive points to emphasize **continuity and trend** over an ordered variable such as time. using a line chart for unordered categorical or cross-sectional points implies a false sequential transition." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">3</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What distinguishes scatter plots from line charts?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::3')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::3')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Scatter plots display individual <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">(x, y)</code> observations as unlinked markers to examine correlation, clusters, or outliers without assuming sequence. Line charts connect consecutive points to emphasize <strong class="font-semibold text-slate-900 dark:text-slate-100">continuity and trend</strong> over an ordered variable such as time. Using a line chart for unordered categorical or cross-sectional points implies a false sequential transition.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::4" data-search="when would you choose a boxplot instead of a histogram? choose a boxplot when comparing medians, interquartile ranges (iqr), skewness, and potential outliers across **many groups side by side** in compact space. choose a histogram when inspecting the detailed shape of a single distribution—such as bimodality, gaps, or exact bin counts—because boxplots compress multimodal distributions into identical summary boxes." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">4</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">When would you choose a boxplot instead of a histogram?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::4')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::4')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Choose a boxplot when comparing medians, interquartile ranges (IQR), skewness, and potential outliers across <strong class="font-semibold text-slate-900 dark:text-slate-100">many groups side by side</strong> in compact space. Choose a histogram when inspecting the detailed shape of a single distribution—such as bimodality, gaps, or exact bin counts—because boxplots compress multimodal distributions into identical summary boxes.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::5" data-search="how would you import `matplotlib.pyplot` and draw a line chart from a list of months and revenue figures? import `matplotlib.pyplot as plt`, create an explicit `(fig, ax)` pair with `plt.subplots()`, guard against mismatched input lengths, label axes and title, and render with `plt.show()`.
+
+```python
+import matplotlib.pyplot as plt
+
+if len(months) != len(revenue):
+    raise valueerror(&quot;months and revenue must have equal length&quot;)
+
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(months, revenue, marker=&quot;o&quot;)
+ax.set(title=&quot;monthly revenue&quot;, xlabel=&quot;month&quot;, ylabel=&quot;revenue ($)&quot;)
+fig.tight_layout()
+plt.show()
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">5</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you import <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">matplotlib.pyplot</code> and draw a line chart from a list of months and revenue figures?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::5')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::5')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Import <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">matplotlib.pyplot as plt</code>, create an explicit <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">(fig, ax)</code> pair with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.subplots()</code>, guard against mismatched input lengths, label axes and title, and render with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.show()</code>.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>import matplotlib.pyplot as plt
+
+if len(months) != len(revenue):
+    raise ValueError(&quot;months and revenue must have equal length&quot;)
+
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(months, revenue, marker=&quot;o&quot;)
+ax.set(title=&quot;Monthly Revenue&quot;, xlabel=&quot;Month&quot;, ylabel=&quot;Revenue ($)&quot;)
+fig.tight_layout()
+plt.show()</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::6" data-search="why should date values be ordered before connecting points on a line chart? matplotlib draws line segments strictly in the order points appear in the input arrays—it does not sort `x` automatically. unsorted dates produce zigzagging lines that loop backward across time, hiding true trends and visually fabricating reversals. always sort by parsed `datetime` (not alphabetical month strings like `&quot;apr&quot;`, `&quot;aug&quot;`, `&quot;dec&quot;`) before calling `plot()`." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">6</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Why should date values be ordered before connecting points on a line chart?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::6')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::6')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Matplotlib draws line segments strictly in the order points appear in the input arrays—it does not sort <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">x</code> automatically. Unsorted dates produce zigzagging lines that loop backward across time, hiding true trends and visually fabricating reversals. Always sort by parsed <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">datetime</code> (not alphabetical month strings like <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&quot;Apr&quot;</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&quot;Aug&quot;</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&quot;Dec&quot;</code>) before calling <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plot()</code>.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::7" data-search="how do `plt.title`, `plt.xlabel` and `plt.ylabel` help a reader interpret a chart? they make a chart self-contained: `title` states the key question or takeaway, while `xlabel` and `ylabel` identify the variables *and their units* (e.g., `&quot;revenue (usd thousands)&quot;`, `&quot;latency (ms)&quot;`). without units and labels, readers cannot verify scale, spot truncated axes, or compare charts across reports. on oo axes, use `ax.set_title()`, `ax.set_xlabel()`, and `ax.set_ylabel()`." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">7</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How do <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.title</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.xlabel</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.ylabel</code> help a reader interpret a chart?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::7')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::7')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">They make a chart self-contained: <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">title</code> states the key question or takeaway, while <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">xlabel</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">ylabel</code> identify the variables <em>and their units</em> (e.g., <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&quot;Revenue (USD thousands)&quot;</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&quot;Latency (ms)&quot;</code>). Without units and labels, readers cannot verify scale, spot truncated axes, or compare charts across reports. On OO axes, use <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">ax.set_title()</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">ax.set_xlabel()</code>, and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">ax.set_ylabel()</code>.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::8" data-search="how would you compare monthly sales for two products and identify each line with a legend? plot both series on the same `axes` with explicit `label=` arguments, distinct colors/linestyles (for colorblind accessibility), and call `ax.legend()`.
+
+```python
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(months, sales_a, label=&quot;product a&quot;, marker=&quot;o&quot;)
+ax.plot(months, sales_b, label=&quot;product b&quot;, marker=&quot;s&quot;, linestyle=&quot;--&quot;)
+ax.set(title=&quot;monthly sales comparison&quot;, xlabel=&quot;month&quot;, ylabel=&quot;sales ($)&quot;)
+ax.legend()
+fig.tight_layout()
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">8</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you compare monthly sales for two products and identify each line with a legend?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::8')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::8')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Plot both series on the same <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Axes</code> with explicit <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">label=</code> arguments, distinct colors/linestyles (for colorblind accessibility), and call <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">ax.legend()</code>.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(months, sales_a, label=&quot;Product A&quot;, marker=&quot;o&quot;)
+ax.plot(months, sales_b, label=&quot;Product B&quot;, marker=&quot;s&quot;, linestyle=&quot;--&quot;)
+ax.set(title=&quot;Monthly Sales Comparison&quot;, xlabel=&quot;Month&quot;, ylabel=&quot;Sales ($)&quot;)
+ax.legend()
+fig.tight_layout()</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::9" data-search="how would you add a grid without making the data hard to read? use subtle, low-alpha gridlines placed *behind* the data (`ax.set_axisbelow(true)`) and restrict them to the primary numeric axis (`axis=&quot;y&quot;` for bar charts) so they aid value estimation without adding visual clutter.
+
+```python
+ax.set_axisbelow(true)
+ax.grid(axis=&quot;y&quot;, linestyle=&quot;--&quot;, linewidth=0.6, alpha=0.3)
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">9</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you add a grid without making the data hard to read?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::9')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::9')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Use subtle, low-alpha gridlines placed <em>behind</em> the data (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">ax.set_axisbelow(True)</code>) and restrict them to the primary numeric axis (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">axis=&quot;y&quot;</code> for bar charts) so they aid value estimation without adding visual clutter.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>ax.set_axisbelow(True)
+ax.grid(axis=&quot;y&quot;, linestyle=&quot;--&quot;, linewidth=0.6, alpha=0.3)</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::10" data-search="how do you calculate sales per region before calling `plt.bar`? aggregate with `groupby(..., dropna=false)` if missing regions should be visible, sort values for easier comparison, and pass the resulting index and values to `ax.bar()`.
+
+```python
+s = df.groupby(&quot;region&quot;, dropna=false)[&quot;sales&quot;].sum().sort_values(ascending=false)
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.bar(s.index.astype(str), s.values)
+ax.set(title=&quot;sales by region&quot;, xlabel=&quot;region&quot;, ylabel=&quot;total sales ($)&quot;)
+fig.tight_layout()
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">10</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How do you calculate sales per region before calling <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.bar</code>?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::10')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::10')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Aggregate with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">groupby(..., dropna=False)</code> if missing regions should be visible, sort values for easier comparison, and pass the resulting index and values to <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">ax.bar()</code>.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>s = df.groupby(&quot;region&quot;, dropna=False)[&quot;sales&quot;].sum().sort_values(ascending=False)
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.bar(s.index.astype(str), s.values)
+ax.set(title=&quot;Sales by Region&quot;, xlabel=&quot;Region&quot;, ylabel=&quot;Total Sales ($)&quot;)
+fig.tight_layout()</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::11" data-search="how would you produce a bar chart directly from a grouped pandas series with `.plot(kind=&quot;bar&quot;)`? call `.plot(kind=&quot;bar&quot;, ax=ax)` on the aggregated series so you retain full matplotlib `axes` control for labels, rotation, and saving.
+
+```python
+fig, ax = plt.subplots(figsize=(7, 4))
+(
+    df.groupby(&quot;region&quot;)[&quot;sales&quot;]
+    .sum()
+    .sort_values(ascending=false)
+    .plot(kind=&quot;bar&quot;, ax=ax, rot=30)
+)
+ax.set(title=&quot;sales by region&quot;, xlabel=&quot;region&quot;, ylabel=&quot;total sales ($)&quot;)
+fig.tight_layout()
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">11</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you produce a bar chart directly from a grouped Pandas Series with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">.plot(kind=&quot;bar&quot;)</code>?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::11')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::11')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Call <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">.plot(kind=&quot;bar&quot;, ax=ax)</code> on the aggregated Series so you retain full Matplotlib <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Axes</code> control for labels, rotation, and saving.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>fig, ax = plt.subplots(figsize=(7, 4))
+(
+    df.groupby(&quot;region&quot;)[&quot;sales&quot;]
+    .sum()
+    .sort_values(ascending=False)
+    .plot(kind=&quot;bar&quot;, ax=ax, rot=30)
+)
+ax.set(title=&quot;Sales by Region&quot;, xlabel=&quot;Region&quot;, ylabel=&quot;Total Sales ($)&quot;)
+fig.tight_layout()</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::12" data-search="how would you keep long category names readable with `plt.xticks`? rotate labels to 45° with right horizontal alignment (`ha=&quot;right&quot;`) so the end of each label anchors cleanly under its tick mark, then adjust margins with `tight_layout()`. (for very long labels, horizontal bar charts with `barh()` are often even easier to read.)
+
+```python
+plt.xticks(rotation=45, ha=&quot;right&quot;)
+plt.tight_layout()
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">12</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you keep long category names readable with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.xticks</code>?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::12')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::12')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Rotate labels to 45° with right horizontal alignment (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">ha=&quot;right&quot;</code>) so the end of each label anchors cleanly under its tick mark, then adjust margins with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">tight_layout()</code>. (For very long labels, horizontal bar charts with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">barh()</code> are often even easier to read.)</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>plt.xticks(rotation=45, ha=&quot;right&quot;)
+plt.tight_layout()</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::13" data-search="how do bin boundaries influence a histogram? bin width and starting offset dramatically change perceived shape: overly wide bins smooth away multimodality and skew, while overly narrow bins amplify random sampling noise into spiky artifacts. shifting bin edges can even split a single peak in two. test a few choices (e.g., `&quot;fd&quot;` freedman–diaconis, `&quot;sturges&quot;`, or domain-meaningful widths) or complement with a kde/ecdf." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">13</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How do bin boundaries influence a histogram?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::13')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::13')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Bin width and starting offset dramatically change perceived shape: overly wide bins smooth away multimodality and skew, while overly narrow bins amplify random sampling noise into spiky artifacts. Shifting bin edges can even split a single peak in two. Test a few choices (e.g., <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&quot;fd&quot;</code> Freedman–Diaconis, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">&quot;sturges&quot;</code>, or domain-meaningful widths) or complement with a KDE/ECDF.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::14" data-search="how would you plot order amounts with `plt.hist` and mark the mean and median using `axvline`? drop `nan` values before computing summary lines and plotting, pass explicit labels to each `axvline()`, and call `legend()` so the skew between mean and median is immediately visible.
+
+```python
+import numpy as np
+
+clean = np.asarray(amounts, dtype=float)
+clean = clean[~np.isnan(clean)]
+
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.hist(clean, bins=&quot;auto&quot;, alpha=0.75, edgecolor=&quot;white&quot;)
+ax.axvline(clean.mean(), color=&quot;crimson&quot;, linestyle=&quot;--&quot;, linewidth=1.8, label=f&quot;mean: {clean.mean():.2f}&quot;)
+ax.axvline(np.median(clean), color=&quot;navy&quot;, linestyle=&quot;-&quot;, linewidth=1.8, label=f&quot;median: {np.median(clean):.2f}&quot;)
+ax.set(title=&quot;order amounts&quot;, xlabel=&quot;amount ($)&quot;, ylabel=&quot;count&quot;)
+ax.legend()
+fig.tight_layout()
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">14</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you plot order amounts with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.hist</code> and mark the mean and median using <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">axvline</code>?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::14')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::14')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Drop <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">NaN</code> values before computing summary lines and plotting, pass explicit labels to each <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">axvline()</code>, and call <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">legend()</code> so the skew between mean and median is immediately visible.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>import numpy as np
+
+clean = np.asarray(amounts, dtype=float)
+clean = clean[~np.isnan(clean)]
+
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.hist(clean, bins=&quot;auto&quot;, alpha=0.75, edgecolor=&quot;white&quot;)
+ax.axvline(clean.mean(), color=&quot;crimson&quot;, linestyle=&quot;--&quot;, linewidth=1.8, label=f&quot;Mean: {clean.mean():.2f}&quot;)
+ax.axvline(np.median(clean), color=&quot;navy&quot;, linestyle=&quot;-&quot;, linewidth=1.8, label=f&quot;Median: {np.median(clean):.2f}&quot;)
+ax.set(title=&quot;Order Amounts&quot;, xlabel=&quot;Amount ($)&quot;, ylabel=&quot;Count&quot;)
+ax.legend()
+fig.tight_layout()</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::15" data-search="what does the middle line of a boxplot represent? the line inside the box marks the **median (50th percentile)**—not the mean. the box spans the interquartile range (iqr) from the 25th (`q1`) to 75th (`q3`) percentile, whiskers typically extend to the most extreme points within `1.5 × iqr` of the box edges, and points beyond appear as outlier markers. if the median sits off-center, the distribution is skewed." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">15</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What does the middle line of a boxplot represent?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::15')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::15')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">The line inside the box marks the <strong class="font-semibold text-slate-900 dark:text-slate-100">median (50th percentile)</strong>—not the mean. The box spans the interquartile range (IQR) from the 25th (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Q1</code>) to 75th (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Q3</code>) percentile, whiskers typically extend to the most extreme points within <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">1.5 × IQR</code> of the box edges, and points beyond appear as outlier markers. If the median sits off-center, the distribution is skewed.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::16" data-search="how would you compare price distributions for two categories using `boxplot`? strip `nan` entries from each group (matplotlib&#x27;s `boxplot` does not automatically ignore `nan` in plain arrays), pass them together with `tick_labels`, and keep both on the same y-scale for fair visual comparison.
+
+```python
+clean_a = [p for p in prices_a if p is not none and p == p]  # drops none/nan
+clean_b = [p for p in prices_b if p is not none and p == p]
+
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.boxplot([clean_a, clean_b], tick_labels=[&quot;category a&quot;, &quot;category b&quot;])
+ax.set(title=&quot;price distribution by category&quot;, ylabel=&quot;price ($)&quot;)
+fig.tight_layout()
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">16</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you compare price distributions for two categories using <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">boxplot</code>?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::16')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::16')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Strip <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">NaN</code> entries from each group (Matplotlib&#x27;s <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">boxplot</code> does not automatically ignore <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">NaN</code> in plain arrays), pass them together with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">tick_labels</code>, and keep both on the same y-scale for fair visual comparison.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>clean_a = [p for p in prices_a if p is not None and p == p]  # drops None/NaN
+clean_b = [p for p in prices_b if p is not None and p == p]
+
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.boxplot([clean_a, clean_b], tick_labels=[&quot;Category A&quot;, &quot;Category B&quot;])
+ax.set(title=&quot;Price Distribution by Category&quot;, ylabel=&quot;Price ($)&quot;)
+fig.tight_layout()</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::17" data-search="how would you use `plt.scatter` to explore study hours and exam results? plot `hours` on the x-axis (predictor) and `scores` on the y-axis (outcome) using moderate transparency (`alpha`) so overlapping points remain visible.
+
+```python
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.scatter(hours, scores, alpha=0.65, edgecolors=&quot;none&quot;)
+ax.set(title=&quot;study hours vs. exam score&quot;, xlabel=&quot;study hours&quot;, ylabel=&quot;score (%)&quot;)
+ax.grid(alpha=0.25)
+fig.tight_layout()
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">17</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you use <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.scatter</code> to explore study hours and exam results?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::17')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::17')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Plot <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">hours</code> on the x-axis (predictor) and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">scores</code> on the y-axis (outcome) using moderate transparency (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">alpha</code>) so overlapping points remain visible.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>fig, ax = plt.subplots(figsize=(7, 4))
+ax.scatter(hours, scores, alpha=0.65, edgecolors=&quot;none&quot;)
+ax.set(title=&quot;Study Hours vs. Exam Score&quot;, xlabel=&quot;Study Hours&quot;, ylabel=&quot;Score (%)&quot;)
+ax.grid(alpha=0.25)
+fig.tight_layout()</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::18" data-search="how would you add a horizontal target line with `axhline`? use `ax.axhline()` at `y=target` with a dashed style and `label=` so it renders across the full current x-span without hardcoding x-coordinates.
+
+```python
+ax.axhline(y=target, color=&quot;crimson&quot;, linestyle=&quot;--&quot;, linewidth=1.5, label=f&quot;target ({target})&quot;)
+ax.legend()
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">18</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you add a horizontal target line with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">axhline</code>?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::18')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::18')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Use <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">ax.axhline()</code> at <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">y=target</code> with a dashed style and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">label=</code> so it renders across the full current x-span without hardcoding x-coordinates.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>ax.axhline(y=target, color=&quot;crimson&quot;, linestyle=&quot;--&quot;, linewidth=1.5, label=f&quot;Target ({target})&quot;)
+ax.legend()</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::19" data-search="when should a scatter plot have a `colorbar` and what values should it describe? add a colorbar whenever marker color (`c=`) encodes a **continuous numeric variable** (e.g., age, temperature, probability)—not categorical classes, which belong in a legend. pass the mappable returned by `ax.scatter()` to `fig.colorbar(sc, ax=ax, label=&quot;...&quot;)` and clearly specify the variable name, units, and whether a diverging or sequential colormap is used." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">19</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">When should a scatter plot have a <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">colorbar</code> and what values should it describe?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::19')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::19')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Add a colorbar whenever marker color (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">c=</code>) encodes a <strong class="font-semibold text-slate-900 dark:text-slate-100">continuous numeric variable</strong> (e.g., age, temperature, probability)—not categorical classes, which belong in a legend. Pass the mappable returned by <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">ax.scatter()</code> to <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">fig.colorbar(sc, ax=ax, label=&quot;...&quot;)</code> and clearly specify the variable name, units, and whether a diverging or sequential colormap is used.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::20" data-search="what does `plt.subplots(1, 2)` return? it returns a 2-tuple `(fig, axes)`: the `figure` container and a 1d numpy `ndarray` of length `2` containing the left and right `axes` objects (`axes[0]` and `axes[1]`). note that for a 2d grid like `plt.subplots(2, 2)`, `axes` is a 2d array indexed as `axes[row, col]`, whereas `plt.subplots(1, 1)` returns a single `axes` directly (unless `squeeze=false`)." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">20</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What does <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.subplots(1, 2)</code> return?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::20')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::20')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">It returns a 2-tuple <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">(fig, axes)</code>: the <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Figure</code> container and a 1D NumPy <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">ndarray</code> of length <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">2</code> containing the left and right <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Axes</code> objects (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">axes[0]</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">axes[1]</code>). Note that for a 2D grid like <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.subplots(2, 2)</code>, <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">axes</code> is a 2D array indexed as <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">axes[row, col]</code>, whereas <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.subplots(1, 1)</code> returns a single <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Axes</code> directly (unless <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">squeeze=False</code>).</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::21" data-search="how would you put a histogram and a boxplot for the same values side by side? create a 1×2 figure with `plt.subplots(1, 2, figsize=(10, 4))`, plot into `axes[0]` and `axes[1]` independently after removing `nan` values, and finish with `tight_layout()`.
+
+```python
+import numpy as np
+
+clean = np.asarray(x, dtype=float)
+clean = clean[~np.isnan(clean)]
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+axes[0].hist(clean, bins=&quot;auto&quot;, edgecolor=&quot;white&quot;)
+axes[0].set(title=&quot;histogram&quot;, xlabel=&quot;value&quot;, ylabel=&quot;count&quot;)
+
+axes[1].boxplot(clean, vert=true)
+axes[1].set(title=&quot;boxplot&quot;, ylabel=&quot;value&quot;)
+
+fig.tight_layout()
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">21</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you put a histogram and a boxplot for the same values side by side?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::21')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::21')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Create a 1×2 figure with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.subplots(1, 2, figsize=(10, 4))</code>, plot into <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">axes[0]</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">axes[1]</code> independently after removing <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">NaN</code> values, and finish with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">tight_layout()</code>.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>import numpy as np
+
+clean = np.asarray(x, dtype=float)
+clean = clean[~np.isnan(clean)]
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+axes[0].hist(clean, bins=&quot;auto&quot;, edgecolor=&quot;white&quot;)
+axes[0].set(title=&quot;Histogram&quot;, xlabel=&quot;Value&quot;, ylabel=&quot;Count&quot;)
+
+axes[1].boxplot(clean, vert=True)
+axes[1].set(title=&quot;Boxplot&quot;, ylabel=&quot;Value&quot;)
+
+fig.tight_layout()</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::22" data-search="how does `tight_layout()` help with overlapping labels? `fig.tight_layout()` automatically inspects visible titles, tick labels, and axis labels across subplots, then recomputes subplot paddings and outer margins so neighboring text stops colliding or getting clipped at figure edges. note that it can still miss external legends or `suptitle()`—for those, pass `rect=[0, 0, 1, 0.95]`, use `constrained_layout=true`, or save with `bbox_inches=&quot;tight&quot;`." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">22</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How does <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">tight_layout()</code> help with overlapping labels?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::22')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::22')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300"><code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">fig.tight_layout()</code> automatically inspects visible titles, tick labels, and axis labels across subplots, then recomputes subplot paddings and outer margins so neighboring text stops colliding or getting clipped at figure edges. Note that it can still miss external legends or <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">suptitle()</code>—for those, pass <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">rect=[0, 0, 1, 0.95]</code>, use <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">constrained_layout=True</code>, or save with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">bbox_inches=&quot;tight&quot;</code>.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::23" data-search="when is sharing axes across subplots misleading? sharing axes (`sharex=true` or `sharey=true`) is misleading when subplots measure **different units** (e.g., revenue in dollars vs. conversion rate in percent) or **vastly different scales** (e.g., 10 vs. 10⁶), flattening the smaller series into a visually unreadable line and implying direct magnitude equivalence. share axes specifically when comparing identical metrics across groups or aligned time periods." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">23</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">When is sharing axes across subplots misleading?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::23')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::23')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Sharing axes (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">sharex=True</code> or <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">sharey=True</code>) is misleading when subplots measure <strong class="font-semibold text-slate-900 dark:text-slate-100">different units</strong> (e.g., revenue in dollars vs. conversion rate in percent) or <strong class="font-semibold text-slate-900 dark:text-slate-100">vastly different scales</strong> (e.g., 10 vs. 10⁶), flattening the smaller series into a visually unreadable line and implying direct magnitude equivalence. Share axes specifically when comparing identical metrics across groups or aligned time periods.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::24" data-search="what makes a truncated axis misleading for a bar chart? bar charts encode magnitude strictly through **bar length from a zero baseline**. starting the y-axis above zero (say at `95` for values `96` and `98`) makes a 2% difference look like a 300% jump, distorting perception. always start bar-chart value axes at `0`; when zooming into small absolute changes matters, switch to a line or dot plot and label the axis limits clearly." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">24</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What makes a truncated axis misleading for a bar chart?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::24')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::24')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Bar charts encode magnitude strictly through <strong class="font-semibold text-slate-900 dark:text-slate-100">bar length from a zero baseline</strong>. Starting the y-axis above zero (say at <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">95</code> for values <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">96</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">98</code>) makes a 2% difference look like a 300% jump, distorting perception. Always start bar-chart value axes at <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">0</code>; when zooming into small absolute changes matters, switch to a line or dot plot and label the axis limits clearly.</p>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::25" data-search="how would you save a chart with `savefig` before displaying or closing it? call `fig.savefig()` *before* `plt.show()` (which can clear the active figure in some backends) using `dpi=150`–`300` and `bbox_inches=&quot;tight&quot;` to prevent clipped labels, then close `fig` to free memory in loops.
+
+```python
+fig.tight_layout()
+fig.savefig(&quot;sales.png&quot;, dpi=150, bbox_inches=&quot;tight&quot;)
+plt.show()
+plt.close(fig)
+```" class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">25</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">How would you save a chart with <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">savefig</code> before displaying or closing it?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800">&lt;/&gt; Code</span>
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::25')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::25')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">Call <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">fig.savefig()</code> <em>before</em> <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.show()</code> (which can clear the active figure in some backends) using <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">dpi=150</code>–<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">300</code> and <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">bbox_inches=&quot;tight&quot;</code> to prevent clipped labels, then close <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">fig</code> to free memory in loops.</p>
+<div class="relative group rounded-xl overflow-hidden border border-slate-700/70 bg-slate-950 my-3 shadow-sm"><div class="flex items-center justify-between px-3 py-1.5 bg-slate-900 border-b border-slate-800"><span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">python</span><button type="button" onclick="copyCode(this)" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition-colors">Copy</button></div><pre class="p-3.5 overflow-x-auto text-[13px] leading-relaxed text-slate-100 font-mono"><code>fig.tight_layout()
+fig.savefig(&quot;sales.png&quot;, dpi=150, bbox_inches=&quot;tight&quot;)
+plt.show()
+plt.close(fig)</code></pre></div>
+        </div>
+      </article>
+      <article data-qid="02_data_analysis/matplotlib::26" data-search="what would you check if a saved figure were blank? first check call order—calling `plt.show()` before `plt.savefig()` resets the active canvas in interactive backends, so call `fig.savefig()` directly on the saved `figure` reference before `show()`/`close()`. next confirm you plotted onto that exact `fig`/`ax`, verify arrays are nonempty and not all `nan`, check axis limits (`xlim`/`ylim`) didn&#x27;t hide the data, and ensure alpha isn&#x27;t `0` or color identical to the background." class="qa-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-start gap-3">
+          <span class="shrink-0 w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900">26</span>
+          <div class="flex-1 min-w-0">
+            <button type="button" onclick="toggleAns(this)" class="w-full text-left group">
+              <h2 class="text-[16px] sm:text-[17px] font-semibold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">What would you check if a saved figure were blank?</h2>
+            </button>
+            <div class="qa-meta mt-2 flex flex-wrap items-center gap-1.5">
+              
+            </div>
+          </div>
+          <div class="qa-actions shrink-0 flex items-center gap-1">
+            <button type="button" onclick="toggleBookmark(this, '02_data_analysis/matplotlib::26')" title="Bookmark" class="bm-btn p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">☆</button>
+            <button type="button" onclick="toggleLearned(this, '02_data_analysis/matplotlib::26')" title="Mark learned" class="ln-btn p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">✓</button>
+            <button type="button" onclick="toggleAns(this)" title="Toggle answer" class="chev-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-transform duration-200">▾</button>
+          </div>
+        </div>
+        <div class="ans-body px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+          <div class="ans-label text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Answer</div>
+          <p class="leading-relaxed text-slate-700 dark:text-slate-300">First check call order—calling <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.show()</code> before <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">plt.savefig()</code> resets the active canvas in interactive backends, so call <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">fig.savefig()</code> directly on the saved <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">Figure</code> reference before <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">show()</code>/<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">close()</code>. Next confirm you plotted onto that exact <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">fig</code>/<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">ax</code>, verify arrays are nonempty and not all <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">NaN</code>, check axis limits (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">xlim</code>/<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">ylim</code>) didn&#x27;t hide the data, and ensure alpha isn&#x27;t <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[0.86em] border border-slate-200 dark:border-slate-700">0</code> or color identical to the background.</p>
+        </div>
+      </article>
+    </section>
+
+    <nav class="topic-nav mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <a href="../../02_data_analysis/linear_algebra/index.html" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors">← Linear Algebra</a>
+      <a href="../../02_data_analysis/numpy/index.html" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors text-right">NumPy →</a>
+    </nav>
+  </main>
+
+  <button type="button" id="minExitBtn" onclick="toggleMinimal()" title="Exit Minimal View (M)" class="fixed bottom-4 right-4 z-50 items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900/80 dark:bg-slate-100/85 text-white dark:text-slate-900 shadow-lg opacity-40 hover:opacity-100 transition-opacity backdrop-blur">
+    Exit Minimal (M)
+  </button>
+
+  <script>
+    const TOPIC_ID = "02_data_analysis/matplotlib";
+    const TOTAL = 26;
+    const loadSet = (k) => new Set(JSON.parse(localStorage.getItem(k) || '[]'));
+    const saveSet = (k, s) => localStorage.setItem(k, JSON.stringify([...s]));
+    let learned = loadSet('iq_learned');
+    let bookmarks = loadSet('iq_bookmarks');
+
+    function syncUI() {
+      let done = 0;
+      document.querySelectorAll('.qa-card').forEach(card => {
+        const id = card.dataset.qid;
+        const isL = learned.has(id);
+        const isB = bookmarks.has(id);
+        if (isL) done++;
+        const ln = card.querySelector('.ln-btn');
+        const bm = card.querySelector('.bm-btn');
+        ln.className = 'ln-btn p-1.5 rounded-lg transition-colors ' + (isL ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950 font-bold' : 'text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800');
+        bm.textContent = isB ? '★' : '☆';
+        bm.className = 'bm-btn p-1.5 rounded-lg transition-colors ' + (isB ? 'text-amber-500 bg-amber-50 dark:bg-amber-950' : 'text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800');
+        card.classList.toggle('ring-1', isL);
+        card.classList.toggle('ring-emerald-400/50', isL);
+      });
+      document.getElementById('learnedStat').textContent = done + ' / ' + TOTAL + ' learned';
+      document.getElementById('progBar').style.width = (TOTAL ? Math.round(done / TOTAL * 100) : 0) + '%';
+    }
+    function toggleLearned(btn, id) {
+      if (learned.has(id)) learned.delete(id); else learned.add(id);
+      saveSet('iq_learned', learned); syncUI();
+    }
+    function toggleBookmark(btn, id) {
+      if (bookmarks.has(id)) bookmarks.delete(id); else bookmarks.add(id);
+      saveSet('iq_bookmarks', bookmarks); syncUI();
+    }
+    function toggleAns(el) {
+      const card = el.closest('.qa-card');
+      const body = card.querySelector('.ans-body');
+      const chev = card.querySelector('.chev-btn');
+      const hidden = body.classList.toggle('hidden');
+      chev.style.transform = hidden ? 'rotate(-90deg)' : '';
+    }
+    function setAll(open) {
+      document.querySelectorAll('.qa-card').forEach(card => {
+        card.querySelector('.ans-body').classList.toggle('hidden', !open);
+        card.querySelector('.chev-btn').style.transform = open ? '' : 'rotate(-90deg)';
+      });
+    }
+    function filterCards() {
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      document.querySelectorAll('.qa-card').forEach(card => {
+        card.classList.toggle('hidden', q && !card.dataset.search.includes(q));
+      });
+    }
+    function copyCode(btn) {
+      const text = btn.closest('div').nextElementSibling.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = old, 1200);
+      });
+    }
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('iq_theme', dark ? 'dark' : 'light');
+      document.getElementById('themeBtn').textContent = dark ? '☀️' : '🌙';
+    }
+    function toggleMinimal() {
+      const on = document.body.classList.toggle('minimal-mode');
+      localStorage.setItem('iq_minimal', on ? '1' : '0');
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        if (document.body.classList.contains('minimal-mode')) toggleMinimal();
+        document.getElementById('searchBox').focus();
+      } else if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        toggleMinimal();
+      }
+    });
+    if (localStorage.getItem('iq_minimal') === '1') document.body.classList.add('minimal-mode');
+    document.getElementById('themeBtn').textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+    syncUI();
+  </script>
+</body>
+</html>
